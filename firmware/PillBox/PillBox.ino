@@ -536,6 +536,24 @@ int nvsWolneWpisy() {
   return (int)st.free_entries;
 }
 
+/* Ile procent pamieci trwalej jest NAPRAWDE wolne (D151) - do Diagnostyki.
+
+   `free_entries` wlicza strone, ktora NVS trzyma w rezerwie na porzadki
+   i ktorej nigdy nie odda na dane. W partycji 20 kB to piata czesc calosci,
+   wiec pamiec zapchana do konca pokazywalaby nadal ~20% wolnego - dokladnie
+   ten stan, w ktorym od wrzesnia ginely zapisy (D149). Liczymy wiec
+   z `available_entries` wobec calosci BEZ rezerwy.
+   -1 = nie da sie odczytac.                                           */
+int nvsWolneProcent() {
+  nvs_stats_t st;
+  if (nvs_get_stats(nullptr, &st) != ESP_OK) return -1;
+  const size_t rezerwa = st.free_entries > st.available_entries
+                       ? st.free_entries - st.available_entries : 0;
+  if (st.total_entries <= rezerwa) return -1;
+  const size_t uzyteczne = st.total_entries - rezerwa;
+  return (int)((st.available_entries * 100 + uzyteczne / 2) / uzyteczne);
+}
+
 int    batteryPercentage    = 0;    // po wygladzeniu - to trafia do aplikacji
 int    batteryRawPercentage = 0;    // prosto z krzywej, do diagnostyki
 float  realBatteryVoltage   = 0.0f;
@@ -3183,6 +3201,7 @@ bool pushStatus(int stanWieczka) {
   /* Wolne miejsce w pamieci trwalej. rtcNvsFail mowi, ze juz jest zle;
      to pole pozwala aplikacji ostrzec, ZANIM bedzie.                   */
   doc["nvsFree"]  = nvsWolneWpisy();
+  doc["nvsProc"]  = nvsWolneProcent();      // to samo w procentach, BEZ rezerwy (D151)
   doc["charging"] = rtcCharging;            // zywy podglad ladowania w aplikacji
   /* Na tych dwoch polach aplikacja opiera szacunek "ile jeszcze". Sam
      procent podczas ladowania nic nie mowi - napiecie pokazuje wtedy

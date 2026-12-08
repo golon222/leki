@@ -36,7 +36,7 @@ export { renderSkan, brakujePokrycia, doReconcile, reconcileDecyzja, opisLadowan
          planNaDzien, dosePlans, zapiszPlanDnia, renderPlanList,
          dniZapasu, ZAPAS_HORYZONT, renderNetStan,
          renderExceptions, PUDELKO_WYJATKOW_MAX, NOTATKA_MAX,
-         EKRANY, renderEvents, renderKafelki, bezPokrycia, evPasuje, opisNvsFailKey,
+         EKRANY, renderEvents, renderKafelki, bezPokrycia, evPasuje, opisNvsFailKey, pamiecPudelkaTekst,
          nvsFailLog, renderNvsFailLog,
          EV_STANY, EV_CZASY, EV_LIMIT,
          REED_DRGANIA_DUZO,
