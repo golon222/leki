@@ -9,7 +9,7 @@ zamiast 60 tys. tokenów wchodzi 2,5 tys. plus jeden obszar.
 
 | plik | o czym | ile |
 |---|---|---|
-| `decyzje/pudelko.md` | Pudełko — sen, alarm, NVS, WiFi | 53 |
+| `decyzje/pudelko.md` | Pudełko — sen, alarm, NVS, WiFi | 54 |
 | `decyzje/ota.md` | Aktualizacja przez WiFi i skan sieci | 10 |
 | `decyzje/telegram.md` | Powiadomienia Telegram | 6 |
 | `decyzje/aplikacja.md` | Aplikacja — ekrany i wygląd | 47 |
@@ -63,6 +63,7 @@ Od najnowszej. Kolumna „gdzie" mówi, który plik w `decyzje/` trzymać otwart
 
 | # | O co chodziło | gdzie |
 |---|---|---|
+| **D151** | **Procent wolnej pamięci pudełka w Diagnostyce** — prośba Kuby. Liczy go pudełko (`nvsProc`) z `available_entries`, nie z `nvsFree`: to drugie wlicza stronę rezerwy NVS, więc pamięć zapchana do końca pokazywałaby ~20% wolnego — dokładnie stan z D149. Tylko pudełko dzienne; starszy program → „od programu 1.59.0", nie zero (firmware `1.59.0`, aplikacja `2026-12-08.110`) | `pudelko` |
 | **D150** | **Kolejka pudełka ma 60 miejsc, nie 120** — prośba Kuby: *„tylko 60 się zapisuje, a jak jest już 60, to nowe się zapisują, a najstarsze kasują"*. Nadpisywanie najstarszych już było; mniejszy pierścień to pół pamięci mniej na zapas, który nigdy nie był potrzebny. Zmiana pojemności **przekłada** czekające wpisy przy starcie (`queueUklad()`, znacznik `qcap`, kopia `qm*` na zanik prądu) — bez tego dawka czekająca na wysłanie przepadłaby w chwili aktualizacji (firmware `1.58.0`) | `pudelko` |
 | **D149** | **Wysłana dawka jest kasowana z pamięci pudełka, a przy pełnej pamięci dawka wygrywa z tokenem i historią** — `queuePop()` przesuwał tylko wskaźnik, więc po pierwszym obiegu pierścienia w NVS leżało 120 wysłanych dawek (pół partycji). Pamięć stanęła: 1205 nieudanych zapisów od września, historia zamrożona na 28.11, dawka z 7.12 bez sieci nie miała gdzie wejść. Sprzątanie zaległości po każdym twardym resecie, więc aktualizacja naprawia pudełko sama (firmware `1.57.0`) | `pudelko` |
 | **D140** | **Komora przestaje znaczyć dzień tygodnia** — przypisanie żyło wyłącznie w kolejności rezystorów, czyli w czymś, czego pudełko nie umie sprawdzić, a mówiło o tym jak o fakcie. Przełożone lutowanie i powiadomienie wskazuje **złą** przegrodkę. Numer komory zostaje (napełnianie, powtórka, piknięcia), odpada tłumaczenie go na dzień — i samego numeru też człowiekowi nie pokazujemy | `pudelko` |

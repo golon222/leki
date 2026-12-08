@@ -227,6 +227,7 @@ const PRZYKLAD_STATUSU = {
   ssid: "dom", nets: "dom|hotspot Kuby", netMsg: "przyjeta, kasowanie hasla HTTP 200", fw: "1.22.0",
   boots: 12, queued: 0, dropped: 0, nvsFail: 0, nvsFailKey: "",
   nvsFree: 512,
+  nvsProc: 63,
   charging: false, chargeSince: 0, chargeFromPct: -1, lastCharge: 0,
   prevCharge: 0, boxOpen: false, openSince: 0,
   /* Drgniecia styku kontaktronu (D95) - pomiar, po ktorym poznac, czy po

@@ -1032,6 +1032,15 @@ check(!document.getElementById("setWarn").innerHTML.trim(),
    po aktualizacji" pokazalo, ze bez rozroznienia kazdy pojedynczy
    incydent brzmi tak samo grozne, wiec doszla klasyfikacja klucza.     */
 head("Ktory klucz nie zapisal sie - rozroznienie grozne/niegrozne");
+/* D151: procent wolnej pamieci pudelka w Diagnostyce. */
+check(A.pamiecPudelkaTekst({ nvsProc: 63 }).includes("63%"), "procent wolnej pamieci pokazany");
+check(A.pamiecPudelkaTekst({ nvsProc: 0, nvsFree: 126 }).includes("0%")
+      && !A.pamiecPudelkaTekst({ nvsProc: 0, nvsFree: 126 }).includes("126"),
+      "zapchana pamiec: 0%, bez liczby wolnych wpisow z rezerwy obok");
+check(A.pamiecPudelkaTekst({ nvsFree: 300 }).includes("1.59.0"),
+      "starszy program bez nvsProc - mowimy od ktorej wersji, nie zero");
+check(A.pamiecPudelkaTekst({ nvsProc: -1 }).includes("1.59.0"), "nieodczytane (-1) tak samo");
+check(A.pamiecPudelkaTekst(null).includes("1.59.0"), "brak statusu nie wywraca ekranu");
 check(A.opisNvsFailKey("") === null, "pusty klucz (starszy firmware) nie daje falszywej pewnosci");
 check(A.opisNvsFailKey(null) === null, "brak klucza tez");
 

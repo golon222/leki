@@ -101,7 +101,7 @@ function __dane(profil){
     ? { lastSeen: teraz - 120, battery: 87, volt: 3.98, voltDz: 2.32,
         battSrc: "max17048", gauge: "ok", fw: "0.12.0", rssi: -56, queue: 0,
         boots: 134, ssid: "Dom", boxOpen: false, tg: true }
-    : { lastSeen: teraz - 300, battery: 64, volt: 3.86, battSrc: "dzielnik",
+    : { lastSeen: teraz - 300, battery: 64, volt: 3.86, battSrc: "dzielnik", nvsProc: 63,
         fw: "1.53.0", rssi: -61, queue: 0, boots: 2041, ssid: "Dom", boxOpen: false };
   return { cfg, doses, events, status,
            urzadzenie: profil === "tydzien" ? "pillbox02" : "pillbox01" };

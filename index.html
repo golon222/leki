@@ -1613,6 +1613,13 @@ body[data-profil="tydzien"] .stat-solo{grid-column:1/-1}
     </button>
   </div>
 
+  <!-- PAMIEC PUDELKA (D151). Tylko dzienne - tygodniowe tej liczby nie
+       wysyla, a karta bez danych wyglada jak zepsuta (D133). -->
+  <div class="card tylko-warfin">
+    <h3>Pamięć pudełka</h3>
+    <div id="diagPamiec" class="dim2"></div>
+  </div>
+
   <div class="card">
     <h3>Narzędzia</h3>
     <div id="diagErr" class="hide" style="margin-bottom:10px;padding:10px;border-radius:12px;
@@ -2311,7 +2318,7 @@ window.wybierzPudelko = (id) => {
 /* Numer wersji — widoczny w Ustawieniach. Podnieś go przy każdej zmianie
    plików, wtedy od razu widać na telefonie, czy aktualizacja doszła.
    TĘ SAMĄ WARTOŚĆ wpisz w sw.js, w stałej CACHE.                      */
-const APP_VERSION = "2026-10-08.109";
+const APP_VERSION = "2026-12-08.110";
 /* ═══════════════════════════════════════════════════════════════ */
 
 const app  = initializeApp(firebaseConfig);
@@ -5269,9 +5276,35 @@ function wierszZdarzenia(e){
    i slad po ostatnim uzupelnianiu kalendarza. Cala lista ma wlasny ekran
    (D43), bo przy kilkuset zdarzeniach nie ma sensu jej nikomu podsuwac
    po drodze do czegos innego.                                           */
+/* Wolne miejsce w pamieci trwalej pudelka, w procentach (D151).
+
+   Liczy je PUDELKO (`nvsProc`), nie aplikacja: tylko ono wie, ile z
+   wolnego miejsca to rezerwa NVS, ktorej nigdy nie odda na dane. Surowe
+   `nvsFree` ja wlicza, wiec pamiec zapchana do konca wygladalaby na
+   piatej czesci wolnej - a to byl dokladnie stan, w ktorym od wrzesnia
+   ginely zapisy (D149).
+   Starszy program pola nie wysyla - mowimy wtedy, od ktorej wersji jest,
+   zamiast pokazywac zero, ktorego nikt nie zmierzyl.                    */
+function pamiecPudelkaTekst(st){
+  const p = st?.nvsProc;
+  if (typeof p !== "number" || p < 0)
+    return "Pudełko podaje to od programu 1.59.0.";
+  /* Bez surowego `nvsFree` obok: wlicza rezerwe, wiec przy 0% stalaby tu
+     liczba "wolnych" wpisow, ktorych nic nie zapisze. */
+  return `Wolne: <b>${p}%</b>`;
+}
+
+/* Jedno miejsce rysujace karte - wolane i z Diagnostyki, i przy kazdym
+   nowym statusie, zeby liczba nie stala na wartosci sprzed meldunku. */
+function renderPamiec(){
+  const el = document.getElementById("diagPamiec");
+  if (el) el.innerHTML = pamiecPudelkaTekst(ostatniStatus);
+}
+
 function renderDiag(){
   renderOstrzezenia();          // ostrzezenia zyja w Ustawieniach, nie tutaj
   renderKopiaStan();
+  renderPamiec();
   const el = document.getElementById("diagPodsum");
   if (!el) return;
 
@@ -5687,6 +5720,7 @@ function renderStatus(st){
   renderOta();                  // wersja programu i stan aktualizacji też
   renderKafelki();              // podpis kafelka WiFi też z niej korzysta
   renderOstrzezenia();          // liczniki strat przychodzą właśnie w statusie
+  renderPamiec();               // procent wolnej pamieci tez (D151)
 
   /* Pudełko jeszcze się nie odezwało — zamiast samotnej kreski i pustego
      paska pokazujemy zrozumiały komunikat.                             */
