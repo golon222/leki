@@ -50,7 +50,7 @@ WANTED = [
     "tgSprawdzInr",
     # kolejkaZwolnijMiejsce przed queuePush - ta ja wola, gdy pamiec pelna (D149).
     "przesunZnaczniki", "kolejkaZwolnijMiejsce", "queuePush", "queueCount",
-    "queuePeek", "queuePop", "queueSprzatnij", "queueDrop",
+    "queuePeek", "queuePop", "queueUklad", "queueSprzatnij", "queueDrop",
     "queueShiftTimestamps",
     # Ratunek dla znacznika zapisanego bez zegara (D87). rekordTs jest
     # pierwszy - rekordBezDaty go wola.

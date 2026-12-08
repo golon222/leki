@@ -166,7 +166,7 @@ pozycjom w pasku nawigacji i podekranom Ustawien.
 
 ---
 
-## `firmware/PillBox/PillBox.ino` — 7062 linii
+## `firmware/PillBox/PillBox.ino` — 7195 linii
 
 | od | do | blok |
 |---|---|---|
@@ -180,20 +180,20 @@ pozycjom w pasku nawigacji i podekranom Ustawien.
 | 1351 | 1476 | 4a.  DNI BEZ LEKU |
 | 1477 | 1498 | 4b.  PUDELKO ZOSTAWIONE OTWARTE |
 | 1499 | 1631 | 4c.  DZIENNIK WIECZKA - USUNIETY (D109) |
-| 1632 | 1944 | 5.  KOLEJKA OFFLINE  (Preferences / NVS - pierscien) |
-| 1945 | 2461 | 6.  WiFi |
-| 2462 | 3551 | 7.  FIREBASE  (REST: Auth email/haslo + Realtime Database) |
-| 3552 | 3936 | 8.  ZDARZENIA |
-| 3937 | 3992 | 9.  ALARM |
-| 3993 | 4211 | 10.  PORTAL KONFIGURACJI WiFi  (zamiast Bluetooth) |
-| 4212 | 4703 | 10a2. AKTUALIZACJA PROGRAMU PRZEZ WIFI  (OTA)   -  D59 |
-| 4704 | 4838 | 10b. CZARNA SKRZYNKA |
-| 4839 | 5235 | 10c. GESTY SERWISOWE I AUTOTEST |
-| 5236 | 5658 | 10b. POWIADOMIENIA NA TELEFON  (bot Telegram, D67) |
-| 5659 | 6289 | 11.  DEEP SLEEP |
-| 6290 | 7062 | 12.  SETUP  =  cala logika (loop() nigdy nie jest osiagany) |
+| 1632 | 2071 | 5.  KOLEJKA OFFLINE  (Preferences / NVS - pierscien) |
+| 2072 | 2588 | 6.  WiFi |
+| 2589 | 3678 | 7.  FIREBASE  (REST: Auth email/haslo + Realtime Database) |
+| 3679 | 4063 | 8.  ZDARZENIA |
+| 4064 | 4119 | 9.  ALARM |
+| 4120 | 4338 | 10.  PORTAL KONFIGURACJI WiFi  (zamiast Bluetooth) |
+| 4339 | 4830 | 10a2. AKTUALIZACJA PROGRAMU PRZEZ WIFI  (OTA)   -  D59 |
+| 4831 | 4965 | 10b. CZARNA SKRZYNKA |
+| 4966 | 5362 | 10c. GESTY SERWISOWE I AUTOTEST |
+| 5363 | 5785 | 10b. POWIADOMIENIA NA TELEFON  (bot Telegram, D67) |
+| 5786 | 6416 | 11.  DEEP SLEEP |
+| 6417 | 7195 | 12.  SETUP  =  cala logika (loop() nigdy nie jest osiagany) |
 
-**Funkcje** (189):
+**Funkcje** (190):
 
 *STAN GLOBALNY* — `zanotujNvsFail`&nbsp;420, `nvsPutStr`&nbsp;439, `nvsPutU16`&nbsp;462, `nvsPutU32`&nbsp;485, `nvsPutI16`&nbsp;511, `nvsPutU8`&nbsp;518, `nvsWolneWpisy`&nbsp;533, `radioDolicz`&nbsp;584, `syncTimeNTP`&nbsp;592, `logbookJson`&nbsp;593, `setTakenDay`&nbsp;598, `kolejkaZwolnijMiejsce`&nbsp;599, `note`&nbsp;601, `awakeTooLong`&nbsp;615, `extendAwake`&nbsp;617
 
@@ -211,29 +211,29 @@ pozycjom w pasku nawigacji i podekranom Ustawien.
 
 *4c.  DZIENNIK WIECZKA - USUNIETY (D109)* — `jsonEscape`&nbsp;1522, `nvsFailLogDoWyslania`&nbsp;1538, `nvsFailLogJson`&nbsp;1548, `nvsFailLogOznaczWyslany`&nbsp;1566, `trackBoxOpen`&nbsp;1570, `secondsToNextSlot`&nbsp;1617
 
-*5.  KOLEJKA OFFLINE  (Preferences / NVS - pierscien)* — `rekordTs`&nbsp;1648, `rekordBezDaty`&nbsp;1655, `tsDoBazy`&nbsp;1664, `queuePush`&nbsp;1668, `queueCount`&nbsp;1706, `queuePeek`&nbsp;1713, `queuePop`&nbsp;1744, `queueSprzatnij`&nbsp;1769, `queueDrop`&nbsp;1793, `przesunZnaczniki`&nbsp;1817, `queueShiftTimestamps`&nbsp;1832, `queueNadajCzas`&nbsp;1880, `queueEpokaSkasuj`&nbsp;1923
+*5.  KOLEJKA OFFLINE  (Preferences / NVS - pierscien)* — `rekordTs`&nbsp;1648, `rekordBezDaty`&nbsp;1655, `tsDoBazy`&nbsp;1664, `queuePush`&nbsp;1668, `queueCount`&nbsp;1706, `queuePeek`&nbsp;1713, `queuePop`&nbsp;1744, `queueUklad`&nbsp;1787, `queueSprzatnij`&nbsp;1887, `queueDrop`&nbsp;1920, `przesunZnaczniki`&nbsp;1944, `queueShiftTimestamps`&nbsp;1959, `queueNadajCzas`&nbsp;2007, `queueEpokaSkasuj`&nbsp;2050
 
-*6.  WiFi* — `netKlucz`&nbsp;1962, `wifiSieciCount`&nbsp;1966, `wifiSiecSsid`&nbsp;1973, `wifiSiecPass`&nbsp;1982, `wifiListeZapisz`&nbsp;2009, `wifiListeCzytaj`&nbsp;2033, `wifiSiecDodaj`&nbsp;2046, `wifiSiecUsun`&nbsp;2077, `wifiSiecPriorytet`&nbsp;2110, `zapamietajAp`&nbsp;2140, `apPodpowiedzPasuje`&nbsp;2151, `wifiBeginZPodpowiedzia`&nbsp;2159, `wifiCzekajNaLacze`&nbsp;2192, `wifiSprobuj`&nbsp;2205, `netSkadZnany`&nbsp;2242, `netSkadZapamietaj`&nbsp;2257, `wifiConnect`&nbsp;2269, `wifiOff`&nbsp;2392, `wifiUspij`&nbsp;2406, `syncTimeNTP`&nbsp;2412
+*6.  WiFi* — `netKlucz`&nbsp;2089, `wifiSieciCount`&nbsp;2093, `wifiSiecSsid`&nbsp;2100, `wifiSiecPass`&nbsp;2109, `wifiListeZapisz`&nbsp;2136, `wifiListeCzytaj`&nbsp;2160, `wifiSiecDodaj`&nbsp;2173, `wifiSiecUsun`&nbsp;2204, `wifiSiecPriorytet`&nbsp;2237, `zapamietajAp`&nbsp;2267, `apPodpowiedzPasuje`&nbsp;2278, `wifiBeginZPodpowiedzia`&nbsp;2286, `wifiCzekajNaLacze`&nbsp;2319, `wifiSprobuj`&nbsp;2332, `netSkadZnany`&nbsp;2369, `netSkadZapamietaj`&nbsp;2384, `wifiConnect`&nbsp;2396, `wifiOff`&nbsp;2519, `wifiUspij`&nbsp;2533, `syncTimeNTP`&nbsp;2539
 
-*7.  FIREBASE  (REST: Auth email/haslo + Realtime Database)* — `tokenZPamieci`&nbsp;2479, `zapomnijToken`&nbsp;2488, `hasloJestPrawdziwe`&nbsp;2533, `hasloZPamieci`&nbsp;2538, `hasloWPamieci`&nbsp;2547, `hasloUtrwal`&nbsp;2551, `hasloDoLogowania`&nbsp;2564, `tgTokenZPamieci`&nbsp;2584, `tgChatZPamieci`&nbsp;2591, `tgSkonfigurowany`&nbsp;2600, `tgUtrwal`&nbsp;2607, `tgZapomnij`&nbsp;2619, `firebaseSignIn`&nbsp;2653, `rtdbUrl`&nbsp;2748, `rtdbSend`&nbsp;2770, `rekordKompletny`&nbsp;2797, `pushEventRecord`&nbsp;2806, `pushLidState`&nbsp;2863, `otaSumaZPamieci`&nbsp;2914, `otaSumaWgranej`&nbsp;2936, `pushStatus`&nbsp;2959, `fetchConfig`&nbsp;3185, `trwaleOdrzucony`&nbsp;3509, `flushQueue`&nbsp;3513
+*7.  FIREBASE  (REST: Auth email/haslo + Realtime Database)* — `tokenZPamieci`&nbsp;2606, `zapomnijToken`&nbsp;2615, `hasloJestPrawdziwe`&nbsp;2660, `hasloZPamieci`&nbsp;2665, `hasloWPamieci`&nbsp;2674, `hasloUtrwal`&nbsp;2678, `hasloDoLogowania`&nbsp;2691, `tgTokenZPamieci`&nbsp;2711, `tgChatZPamieci`&nbsp;2718, `tgSkonfigurowany`&nbsp;2727, `tgUtrwal`&nbsp;2734, `tgZapomnij`&nbsp;2746, `firebaseSignIn`&nbsp;2780, `rtdbUrl`&nbsp;2875, `rtdbSend`&nbsp;2897, `rekordKompletny`&nbsp;2924, `pushEventRecord`&nbsp;2933, `pushLidState`&nbsp;2990, `otaSumaZPamieci`&nbsp;3041, `otaSumaWgranej`&nbsp;3063, `pushStatus`&nbsp;3086, `fetchConfig`&nbsp;3312, `trwaleOdrzucony`&nbsp;3636, `flushQueue`&nbsp;3640
 
-*8.  ZDARZENIA* — `makeRecordAt`&nbsp;3555, `makeRecord`&nbsp;3577, `loadDayMarkers`&nbsp;3587, `clearDayMarkers`&nbsp;3606, `setTakenDay`&nbsp;3620, `setRolloverDay`&nbsp;3628, `zapiszDawke`&nbsp;3658, `oznaczAlarmObsluzony`&nbsp;3701, `alarmJuzObsluzony`&nbsp;3734, `ostatniSlotDoby`&nbsp;3760, `juzDzisBrane`&nbsp;3770, `checkDayRollover`&nbsp;3777, `reportEvent`&nbsp;3859
+*8.  ZDARZENIA* — `makeRecordAt`&nbsp;3682, `makeRecord`&nbsp;3704, `loadDayMarkers`&nbsp;3714, `clearDayMarkers`&nbsp;3733, `setTakenDay`&nbsp;3747, `setRolloverDay`&nbsp;3755, `zapiszDawke`&nbsp;3785, `oznaczAlarmObsluzony`&nbsp;3828, `alarmJuzObsluzony`&nbsp;3861, `ostatniSlotDoby`&nbsp;3887, `juzDzisBrane`&nbsp;3897, `checkDayRollover`&nbsp;3904, `reportEvent`&nbsp;3986
 
-*9.  ALARM* — `alarmPotwierdzony`&nbsp;3960, `runAlarmWindow`&nbsp;3965
+*9.  ALARM* — `alarmPotwierdzony`&nbsp;4087, `runAlarmWindow`&nbsp;4092
 
-*10.  PORTAL KONFIGURACJI WiFi  (zamiast Bluetooth)* — `htmlEscape`&nbsp;4006, `portalPage`&nbsp;4020, `startWifiPortal`&nbsp;4064
+*10.  PORTAL KONFIGURACJI WiFi  (zamiast Bluetooth)* — `htmlEscape`&nbsp;4133, `portalPage`&nbsp;4147, `startWifiPortal`&nbsp;4191
 
-*10a2. AKTUALIZACJA PROGRAMU PRZEZ WIFI  (OTA)   -  D59* — `otaOpisDecyzji`&nbsp;4336, `otaZanotujProbe`&nbsp;4362, `otaWyzerujLicznik`&nbsp;4370, `otaZlecenieWBazie`&nbsp;4400, `otaPobierzOpis`&nbsp;4415, `otaWgraj`&nbsp;4459, `otaSprawdzPoStarcie`&nbsp;4617, `otaPotwierdzDzialanie`&nbsp;4650
+*10a2. AKTUALIZACJA PROGRAMU PRZEZ WIFI  (OTA)   -  D59* — `otaOpisDecyzji`&nbsp;4463, `otaZanotujProbe`&nbsp;4489, `otaWyzerujLicznik`&nbsp;4497, `otaZlecenieWBazie`&nbsp;4527, `otaPobierzOpis`&nbsp;4542, `otaWgraj`&nbsp;4586, `otaSprawdzPoStarcie`&nbsp;4744, `otaPotwierdzDzialanie`&nbsp;4777
 
-*10b. CZARNA SKRZYNKA* — `kolejkaZwolnijMiejsce`&nbsp;4726, `note`&nbsp;4739, `wartoZapisac`&nbsp;4746, `logbookAdd`&nbsp;4758, `logbookPrint`&nbsp;4797, `logbookJson`&nbsp;4821
+*10b. CZARNA SKRZYNKA* — `kolejkaZwolnijMiejsce`&nbsp;4853, `note`&nbsp;4866, `wartoZapisac`&nbsp;4873, `logbookAdd`&nbsp;4885, `logbookPrint`&nbsp;4924, `logbookJson`&nbsp;4948
 
-*10c. GESTY SERWISOWE I AUTOTEST* — `netSkadOpis`&nbsp;4864, `lidMeldunek`&nbsp;4872, `dozorKrok`&nbsp;4899, `pikNumer`&nbsp;5065, `pikKoniecTestu`&nbsp;5077, `pikBrakSieci`&nbsp;5088, `wynikEtapu`&nbsp;5100, `etapTestu`&nbsp;5119, `autoTest`&nbsp;5124
+*10c. GESTY SERWISOWE I AUTOTEST* — `netSkadOpis`&nbsp;4991, `lidMeldunek`&nbsp;4999, `dozorKrok`&nbsp;5026, `pikNumer`&nbsp;5192, `pikKoniecTestu`&nbsp;5204, `pikBrakSieci`&nbsp;5215, `wynikEtapu`&nbsp;5227, `etapTestu`&nbsp;5246, `autoTest`&nbsp;5251
 
-*10b. POWIADOMIENIA NA TELEFON  (bot Telegram, D67)* — `tgWyslijTekst`&nbsp;5271, `tgZglosNieodebrane`&nbsp;5317, `tgSprawdzBaterie`&nbsp;5337, `tgSprawdzZapas`&nbsp;5356, `dniOdEry`&nbsp;5379, `dniDoDaty`&nbsp;5390, `inrPrzypomnienieTeraz`&nbsp;5424, `tgOznaczInrMiniete`&nbsp;5444, `sekundyDoInrPrzypomnienia`&nbsp;5453, `tgSprawdzInr`&nbsp;5475, `tgTekstZapas`&nbsp;5489, `tgTekstInr`&nbsp;5498, `tgTekstNieodebrane`&nbsp;5518, `tgTekstBateria`&nbsp;5527, `tgWyslijZalegle`&nbsp;5546
+*10b. POWIADOMIENIA NA TELEFON  (bot Telegram, D67)* — `tgWyslijTekst`&nbsp;5398, `tgZglosNieodebrane`&nbsp;5444, `tgSprawdzBaterie`&nbsp;5464, `tgSprawdzZapas`&nbsp;5483, `dniOdEry`&nbsp;5506, `dniDoDaty`&nbsp;5517, `inrPrzypomnienieTeraz`&nbsp;5551, `tgOznaczInrMiniete`&nbsp;5571, `sekundyDoInrPrzypomnienia`&nbsp;5580, `tgSprawdzInr`&nbsp;5602, `tgTekstZapas`&nbsp;5616, `tgTekstInr`&nbsp;5625, `tgTekstNieodebrane`&nbsp;5645, `tgTekstBateria`&nbsp;5654, `tgWyslijZalegle`&nbsp;5673
 
-*11.  DEEP SLEEP* — `otaZglos`&nbsp;5677, `skanujSieci`&nbsp;5705, `otaSprobuj`&nbsp;5754, `kolejnePrzesuniecie`&nbsp;5953, `goToSleep`&nbsp;5958, `planNextSleep`&nbsp;6186
+*11.  DEEP SLEEP* — `otaZglos`&nbsp;5804, `skanujSieci`&nbsp;5832, `otaSprobuj`&nbsp;5881, `kolejnePrzesuniecie`&nbsp;6080, `goToSleep`&nbsp;6085, `planNextSleep`&nbsp;6313
 
-*12.  SETUP  =  cala logika (loop() nigdy nie jest osiagany)* — `petlaLadowania`&nbsp;6302, `setup`&nbsp;6400, `loop`&nbsp;7059
+*12.  SETUP  =  cala logika (loop() nigdy nie jest osiagany)* — `petlaLadowania`&nbsp;6429, `setup`&nbsp;6527, `loop`&nbsp;7192
 
 
 ---
@@ -254,7 +254,7 @@ pozycjom w pasku nawigacji i podekranom Ustawien.
 
 ---
 
-## `firmware/PillBox/config.h` — 690 linii
+## `firmware/PillBox/config.h` — 697 linii
 
 | linia | grupa |
 |---|---|
@@ -284,5 +284,5 @@ pozycjom w pasku nawigacji i podekranom Ustawien.
 | 546 | /* --------------------------------------------------------------------- |
 | 617 | /* --------------------------------------------------------------------- |
 | 659 | /* --------------------------------------------------------------------- |
-| 666 | /* --------------------------------------------------------------------- |
-| 672 | /* --------------------------------------------------------------------- |
+| 673 | /* --------------------------------------------------------------------- |
+| 679 | /* --------------------------------------------------------------------- |

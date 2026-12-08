@@ -1757,23 +1757,150 @@ void queuePop() {
   prefs.end();
 }
 
+/* Najwiekszy numer klucza "qN", jaki moze lezec w pamieci - ze starego
+   ukladu albo z nowego, ktory wiekszy.                               */
+/* @extract-begin */
+#define QUEUE_KLUCZE_MAX (QUEUE_STARA_POJEMNOSC > QUEUE_CAPACITY ? QUEUE_STARA_POJEMNOSC : QUEUE_CAPACITY)
+/* @extract-end */
+
+/* Przeklada kolejke na biezaca pojemnosc (D150).
+
+   Wskaznik `qh` i klucze `qN` licza sie modulo pojemnosc. Gdy pojemnosc
+   sie zmienia (120 -> 60), stary wskaznik moze stac na 97, a zywe dawki
+   lezec pod kluczami, ktorych nowy kod nigdy nie przeczyta - czyli dawka
+   czekajaca na wyslanie przepadlaby w chwili aktualizacji. Dlatego kazdy
+   start sprawdza znacznik `qcap` (jeden odczyt) i przy niezgodnosci
+   przenosi zywe wpisy na poczatek nowego pierscienia, w tej samej
+   kolejnosci.
+
+   ZASADA 6 PRZY PRZEKLADANIU: zanim stary uklad pojdzie do kosza, zywe
+   wpisy dostaja kopie pod kluczami `qmN` i znacznik `qmig`. Prad, ktory
+   zgasnie w polowie, zostawia kopie - nastepny start dokonczy z niej.
+   Znacznik kasujemy PRZED kopia, nigdy po: inaczej przerwa miedzy jednym
+   a drugim zostawilaby niepelna kopie uznawana za prawde.
+
+   Gdy zywych wpisow jest wiecej niz nowa pojemnosc, zostaja NAJNOWSZE
+   (tak samo jak przy przepelnieniu), a reszta idzie glosno na `dropped`.
+   W praktyce aktualizacja przez WiFi rusza tylko przy pustej kolejce
+   (OTA_KOLEJKA), wiec przekladanie zwykle nie ma czego przenosic.
+   Zwraca liczbe przeniesionych wpisow.                                */
+uint16_t queueUklad() {
+  /* Szybka droga, ktora idzie niemal kazde wybudzenie: dwa odczyty. */
+  prefs.begin(NVS_NAMESPACE, true);
+  uint16_t uklad = prefs.getUShort("qcap", QUEUE_STARA_POJEMNOSC);
+  uint16_t n = prefs.getUShort("qmig", 0);
+  prefs.end();
+  if (uklad == 0 || uklad > QUEUE_KLUCZE_MAX) uklad = QUEUE_STARA_POJEMNOSC;
+  if (uklad == QUEUE_CAPACITY && n == 0) return 0;
+
+  prefs.begin(NVS_NAMESPACE, false);
+  String zywe[QUEUE_CAPACITY];
+  uint16_t utracone = 0;
+  char key[8];
+  if (n > 0) {
+    /* Poprzednie przekladanie przerwane - prawda jest w kopii. */
+    if (n > QUEUE_CAPACITY) n = QUEUE_CAPACITY;
+    for (uint16_t i = 0; i < n; i++) {
+      snprintf(key, sizeof(key), "qm%u", (unsigned)i);
+      zywe[i] = prefs.getString(key, "");
+    }
+  } else {
+    const uint16_t head = prefs.getUShort("qh", 0);
+    uint16_t count = prefs.getUShort("qc", 0);
+    if (count > uklad) count = uklad;
+    const uint16_t pomin = count > QUEUE_CAPACITY ? count - QUEUE_CAPACITY : 0;
+    utracone = pomin;
+    for (uint16_t i = pomin; i < count; i++) {
+      snprintf(key, sizeof(key), "q%u", (unsigned)((head + i) % uklad));
+      String v = prefs.getString(key, "");
+      if (v.length()) zywe[n++] = v;
+    }
+    /* Najpierw miejsce: wszystko spoza zywego okna to wyslane smieci. */
+    for (uint16_t k = 0; k < QUEUE_KLUCZE_MAX; k++) {
+      const uint16_t wzgl = (uint16_t)((k + uklad - (head % uklad)) % uklad);
+      const bool zywy = k < uklad && wzgl >= pomin && wzgl < count;
+      if (zywy) continue;
+      snprintf(key, sizeof(key), "q%u", (unsigned)k);
+      prefs.remove(key);
+    }
+    /* Kopia na wypadek zaniku zasilania w polowie. */
+    bool kopia = n > 0;
+    for (uint16_t i = 0; kopia && i < n; i++) {
+      snprintf(key, sizeof(key), "qm%u", (unsigned)i);
+      if (!nvsPutStr(key, zywe[i])) kopia = false;
+    }
+    if (kopia) kopia = nvsPutU16("qmig", n);
+    if (!kopia) {
+      /* Kopia sie nie zmiescila - zostaje ta w RAM. Okno ryzyka to kilka
+         milisekund przy starcie, a cofniecie sie oznaczaloby, ze nowy kod
+         czyta stary uklad i gubi wszystko. */
+      for (uint16_t i = 0; i < n; i++) {
+        snprintf(key, sizeof(key), "qm%u", (unsigned)i);
+        prefs.remove(key);
+      }
+    }
+  }
+
+  /* Stary uklad do kosza, nowy od zera - w tej samej kolejnosci. */
+  for (uint16_t k = 0; k < QUEUE_KLUCZE_MAX; k++) {
+    snprintf(key, sizeof(key), "q%u", (unsigned)k);
+    prefs.remove(key);
+  }
+  uint16_t zapisane = 0;
+  for (uint16_t i = 0; i < n; i++) {
+    if (zywe[i].length() == 0) continue;
+    snprintf(key, sizeof(key), "q%u", (unsigned)zapisane);
+    if (nvsPutStr(key, zywe[i])) zapisane++;
+  }
+  const bool wskazniki = nvsPutU16("qh", 0) && nvsPutU16("qc", zapisane)
+                      && nvsPutU16("qcap", QUEUE_CAPACITY);
+  if (wskazniki) {
+    prefs.remove("qmig");                       // NAJPIERW znacznik...
+    for (uint16_t i = 0; i < QUEUE_CAPACITY; i++) {   // ...potem kopia
+      snprintf(key, sizeof(key), "qm%u", (unsigned)i);
+      prefs.remove(key);
+    }
+  }
+  prefs.end();
+
+  utracone += (uint16_t)(n - zapisane);     // puste albo niezapisane
+  if (utracone) {
+    rtcQueueDropped = (uint16_t)((uint32_t)rtcQueueDropped + utracone > 65535
+                                 ? 65535 : rtcQueueDropped + utracone);
+  }
+  LOG("[QUE] kolejka przelozona z %u na %u miejsc: %u wpisow%s\n",
+      (unsigned)uklad, (unsigned)QUEUE_CAPACITY, (unsigned)zapisane,
+      utracone ? " (czesc stracona - patrz dropped)" : "");
+  return zapisane;
+}
+
 /* Kasuje wpisy kolejki LEZACE POZA zywym oknem [qh, qh+qc).
 
    Po naprawie queuePop() nowe smieci juz nie powstaja, ale pudelko, ktore
    chodzilo na starym programie, ma ich w pamieci do 120. Wolane raz po
    kazdym twardym resecie - a aktualizacja konczy sie wlasnie restartem,
    wiec pierwsze uruchomienie nowej wersji samo odzyskuje miejsce.
+   Siega po klucze az do QUEUE_KLUCZE_MAX, bo stary uklad mial ich wiecej.
 
    Okno zywe jest nietykalne: to dawki, ktore jeszcze nie doszly do bazy.
    Zwraca liczbe skasowanych wpisow (do logu i testow).               */
 uint16_t queueSprzatnij() {
+  /* Uklad jeszcze nie przelozony - nie wiemy, ktore klucze sa zywe.
+     queueUklad() idzie przed nami; to tylko zabezpieczenie. */
+  prefs.begin(NVS_NAMESPACE, true);
+  const uint16_t uklad = prefs.getUShort("qcap", QUEUE_STARA_POJEMNOSC);
+  prefs.end();
+  if (uklad != QUEUE_CAPACITY) return 0;
+
   prefs.begin(NVS_NAMESPACE, false);
-  const uint16_t head  = prefs.getUShort("qh", 0);
+  const uint16_t head  = prefs.getUShort("qh", 0) % QUEUE_CAPACITY;
   const uint16_t count = prefs.getUShort("qc", 0);
   uint16_t skasowane = 0;
-  for (uint16_t i = count; i < QUEUE_CAPACITY; i++) {
+  for (uint16_t k = 0; k < QUEUE_KLUCZE_MAX; k++) {
+    const uint16_t wzgl = (uint16_t)((k + QUEUE_CAPACITY - head) % QUEUE_CAPACITY);
+    if (k < QUEUE_CAPACITY && wzgl < count) continue;          // zywy
     char key[8];
-    snprintf(key, sizeof(key), "q%u", (unsigned)((head + i) % QUEUE_CAPACITY));
+    snprintf(key, sizeof(key), "q%u", (unsigned)k);
     if (prefs.remove(key)) skasowane++;
   }
   prefs.end();
@@ -1787,7 +1914,7 @@ uint16_t queueSprzatnij() {
    Swiadomie lamie zasade "nic nie kasujemy przed potwierdzonym 2xx".
    Zasada chroni przed utrata danych przy chwilowej awarii - a tu chodzi
    o wpis, ktorego baza nie przyjmie ani teraz, ani za tydzien. Zostawiony
-   na czele blokuje WSZYSTKO za soba: dawki pietrza sie, az pierscien 120
+   na czele blokuje WSZYSTKO za soba: dawki pietrza sie, az pelny pierscien
    wpisow zacznie nadpisywac najstarsze. Tracimy jeden wpis zamiast calej
    kolejki - i tracimy go GLOSNO, bo licznik jedzie do statusu.        */
 void queueDrop() {
@@ -6460,6 +6587,12 @@ void setup() {
   /* Znaczniki wzgledne w kolejce naleza do POPRZEDNIEGO startu i nie da
      sie ich juz z niczym zestawic. Zerujemy je, zanim cokolwiek zdazy je
      przeliczyc - falszywa data byloby gorsza niz jej brak (D87).       */
+  /* Uklad kolejki PRZED czymkolwiek, co jej dotyka (D150). Jeden odczyt,
+     gdy wszystko sie zgadza; przy kazdym wybudzeniu, a nie tylko po
+     resecie, bo od tego zalezy, czy dawka czekajaca na wyslanie
+     w ogole bedzie znaleziona. */
+  queueUklad();
+
   if (twardyReset) {
     /* Powod restartu ma trafic do pamieci ZANIM cokolwiek innego pojdzie
        nie tak - to jedyny slad po tym, ze pudelko w ogole wstalo od nowa. */

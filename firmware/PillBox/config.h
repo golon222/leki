@@ -20,7 +20,7 @@
  * 1. IDENTYFIKATOR URZADZENIA
  * ------------------------------------------------------------------ */
 #define DEVICE_ID           "pillbox01"     // klucz w /devices/<DEVICE_ID>
-#define FW_VERSION          "1.57.0"   // widoczna w aplikacji - po wgraniu sprawdz, czy sie zmienila
+#define FW_VERSION          "1.58.0"   // widoczna w aplikacji - po wgraniu sprawdz, czy sie zmienila
 
 /* ---------------------------------------------------------------------
  * 2. FIREBASE  (Realtime Database + Auth email/haslo)
@@ -658,9 +658,16 @@
 
 /* ---------------------------------------------------------------------
  * 8. KOLEJKA OFFLINE
- *     120 wpisow = ok. 2 miesiace przy jednej dawce dziennie.
+ *     60 wpisow = ok. 6-8 tygodni bez internetu (dawka + ewentualne
+ *     "pominieta" na dobe). Przy pelnej kolejce nowy wpis wypycha
+ *     NAJSTARSZY - i ta strata idzie na licznik `dropped` w statusie.
+ *     Do 1.57.0 bylo 120 - polowa pamieci trwalej na zapas, ktory nigdy
+ *     nie byl potrzebny, a ktory zapchal pamiec (D149, D150).
+ *     Zmiana tej liczby PRZEKLADA wpisy przy starcie (queueUklad()),
+ *     wiec mozna ja zmieniac - ale STARA wartosc musi zostac ponizej.
  * ------------------------------------------------------------------ */
-#define QUEUE_CAPACITY      120             // ile zdarzen miesci sie w NVS
+#define QUEUE_CAPACITY      60              // ile zdarzen miesci sie w NVS
+#define QUEUE_STARA_POJEMNOSC 120           // uklad sprzed 1.58.0 (bez klucza "qcap")
 #define NVS_NAMESPACE       "pillbox"
 
 /* ---------------------------------------------------------------------

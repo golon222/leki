@@ -309,16 +309,22 @@ prefs.failKeys.clear();
 CHECK(queueCount() == 1 && queuePeek(r) && r.startsWith(String("1750000000;")),
       "nieudane przesuniecie: wpis zostaje i pojdzie jeszcze raz (%u)", queueCount());
 
-/* Sprzatanie po starym programie: smieci poza oknem znikaja, zywe zostaja. */
+/* Sprzatanie po starym programie: smieci poza oknem znikaja, zywe zostaja.
+   Klucze siegaja az do starej pojemnosci (120), bo tyle ich zostawial
+   stary uklad - nowy pierscien ma ich mniej, a stare nie zniknelyby same. */
+auto stareSmieci = []() {
+  for (int i = 0; i < QUEUE_STARA_POJEMNOSC; i++)
+    prefs.str["q" + std::to_string(i)] = "1700000000;open;80;3.900;0";
+};
 prefs.wipe();
-for (int i = 0; i < QUEUE_CAPACITY; i++)
-  prefs.str["q" + std::to_string(i)] = "1700000000;open;80;3.900;0";   // stary program
+stareSmieci();
+prefs.us["qcap"] = QUEUE_CAPACITY;
 prefs.us["qh"] = 50; prefs.us["qc"] = 2;
 prefs.str["q50"] = "1750000000;open;80;3.900;0";
 prefs.str["q51"] = "1750000001;open;80;3.900;0";
 uint16_t skas = queueSprzatnij();
-CHECK(skas == QUEUE_CAPACITY - 2, "sprzatanie skasowalo %u wyslanych (oczekiwano %d)",
-      skas, QUEUE_CAPACITY - 2);
+CHECK(skas == QUEUE_STARA_POJEMNOSC - 2, "sprzatanie skasowalo %u wyslanych (oczekiwano %d)",
+      skas, QUEUE_STARA_POJEMNOSC - 2);
 CHECK(ileQ() == 2 && queueCount() == 2, "zywe dwa przetrwaly (%d w pamieci, %u w kolejce)",
       ileQ(), queueCount());
 CHECK(queuePeek(r) && r.startsWith(String("1750000000;")), "i ida w dobrej kolejnosci: %s", r.c_str());
@@ -326,12 +332,74 @@ CHECK(queueSprzatnij() == 0, "drugie sprzatanie nie ma juz czego kasowac");
 
 /* Okno zawijajace sie przez koniec pierscienia. */
 prefs.wipe();
-for (int i = 0; i < QUEUE_CAPACITY; i++) prefs.str["q" + std::to_string(i)] = "1700000000;open;80;3.900;0";
-prefs.us["qh"] = QUEUE_CAPACITY - 1; prefs.us["qc"] = 3;      // q119, q0, q1
+stareSmieci();
+prefs.us["qcap"] = QUEUE_CAPACITY;
+prefs.us["qh"] = QUEUE_CAPACITY - 1; prefs.us["qc"] = 3;
 queueSprzatnij();
 CHECK(prefs.str.count("q" + std::to_string(QUEUE_CAPACITY - 1)) && prefs.str.count("q0")
       && prefs.str.count("q1") && ileQ() == 3,
       "okno przez koniec pierscienia nietkniete (%d w pamieci)", ileQ());
+
+/* Bez znacznika ukladu sprzatanie NIE zgaduje, co jest zywe. */
+prefs.wipe(); stareSmieci();
+CHECK(queueSprzatnij() == 0 && ileQ() == QUEUE_STARA_POJEMNOSC,
+      "uklad nieprzelozony - sprzatanie nic nie rusza (%d)", ileQ());
+
+/* ================= 5aa. ZMIANA POJEMNOSCI 120 -> 60 (D150) ===========
+   Stary wskaznik stoi na 97, zywe dawki pod q97..q101 (przez koniec
+   starego pierscienia: q97, q98, q99... az do q119, potem q0...). Nowy
+   kod liczy modulo 60 - bez przelozenia szukalby ich pod q37.        */
+head("Zmiana pojemnosci kolejki nie gubi czekajacych dawek (D150)");
+prefs.wipe(); rtcQueueDropped = 0;
+stareSmieci();
+prefs.us["qh"] = 117; prefs.us["qc"] = 5;              // q117, q118, q119, q0, q1
+const int stareKlucze[5] = {117, 118, 119, 0, 1};
+for (int i = 0; i < 5; i++)
+  prefs.str["q" + std::to_string(stareKlucze[i])] =
+    std::to_string(1750000000 + i) + ";open;80;3.900;0";
+CHECK(queueUklad() == 5, "przelozono 5 czekajacych dawek");
+CHECK(queueCount() == 5 && ileQ() == 5, "w kolejce 5, w pamieci 5 - smieci zniknely (%u, %d)",
+      queueCount(), ileQ());
+bool porzadek = true;
+for (int i = 0; i < 5; i++) {
+  if (!queuePeek(r) || !r.startsWith(String(std::to_string(1750000000 + i).c_str()))) porzadek = false;
+  queuePop();
+}
+CHECK(porzadek, "kolejnosc FIFO zachowana po przelozeniu");
+CHECK(rtcQueueDropped == 0, "nic nie stracone (%u)", rtcQueueDropped);
+CHECK(!prefs.us.count("qmig") && !prefs.str.count("qm0"), "kopia bezpieczenstwa sprzatnieta");
+CHECK(queueUklad() == 0, "drugi start: uklad sie zgadza, nic do roboty");
+
+/* Pusta kolejka (tak wyglada aktualizacja przez WiFi - OTA_KOLEJKA). */
+prefs.wipe(); stareSmieci();
+prefs.us["qh"] = 97; prefs.us["qc"] = 0;
+queueUklad();
+queuePush(makeRecordAt("open", 0, 1750000000u));
+CHECK(queuePeek(r) && r.startsWith(String("1750000000;")) && ileQ() == 1,
+      "po przelozeniu pustej: nowa dawka znaleziona, smieci brak (%d)", ileQ());
+
+/* Wiecej czekajacych niz nowa pojemnosc - zostaja NAJNOWSZE, strata glosno. */
+prefs.wipe(); rtcQueueDropped = 0;
+prefs.us["qh"] = 0; prefs.us["qc"] = QUEUE_CAPACITY + 10;
+for (int i = 0; i < QUEUE_CAPACITY + 10; i++)
+  prefs.str["q" + std::to_string(i)] = std::to_string(1750000000 + i) + ";open;80;3.900;0";
+queueUklad();
+CHECK(queueCount() == QUEUE_CAPACITY, "przycieto do pojemnosci (%u)", queueCount());
+CHECK(queuePeek(r) && r.startsWith(String(std::to_string(1750000000 + 10).c_str())),
+      "zostaly najnowsze: %s", r.c_str());
+CHECK(rtcQueueDropped == 10, "10 najstarszych na liczniku strat (%u)", rtcQueueDropped);
+
+/* Zanik zasilania w polowie: kopia `qm*` + znacznik `qmig` - dokonczenie. */
+prefs.wipe(); rtcQueueDropped = 0;
+prefs.us["qmig"] = 2;
+prefs.str["qm0"] = "1750000000;open;80;3.900;0";
+prefs.str["qm1"] = "1750000001;open;80;3.900;0";
+prefs.str["q7"]  = "1750000000;open;80;3.900;0";        // polowa starego ukladu
+prefs.us["qh"] = 90; prefs.us["qc"] = 3;                // wskazniki jeszcze stare
+CHECK(queueUklad() == 2, "przerwane przekladanie dokonczone z kopii");
+CHECK(queueCount() == 2 && ileQ() == 2 && queuePeek(r) && r.startsWith(String("1750000000;")),
+      "dokladnie dwie dawki z kopii, w kolejnosci (%u, %d)", queueCount(), ileQ());
+prefs.wipe();
 
 /* PELNA PAMIEC: dawka wygrywa z tokenem i historia, nie z ustawieniami. */
 prefs.wipe(); rtcNvsFail = 0;
