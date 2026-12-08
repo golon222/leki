@@ -2318,7 +2318,7 @@ window.wybierzPudelko = (id) => {
 /* Numer wersji — widoczny w Ustawieniach. Podnieś go przy każdej zmianie
    plików, wtedy od razu widać na telefonie, czy aktualizacja doszła.
    TĘ SAMĄ WARTOŚĆ wpisz w sw.js, w stałej CACHE.                      */
-const APP_VERSION = "2026-12-08.110";
+const APP_VERSION = "2026-12-08.111";
 /* ═══════════════════════════════════════════════════════════════ */
 
 const app  = initializeApp(firebaseConfig);
@@ -5056,6 +5056,11 @@ const NET_STEROWNIK = 254;
 const NET_NIEZNANE  = 255;
 
 function nvsMalo(st){
+  /* Od 1.59.0 rozstrzyga procent BEZ rezerwy (D152). Surowe `nvsFree`
+     wlicza ~126 wpisow rezerwy, wiec prog 40 nie mial jak zadzialac -
+     ostrzezenie milczalo przez 1205 nieudanych zapisow (D149). Zostaje
+     wylacznie dla starszego programu, ktory procentu nie wysyla. */
+  if (typeof st?.nvsProc === "number" && st.nvsProc >= 0) return st.nvsProc < PAMIEC_ZLE;
   return typeof st?.nvsFree === "number" && st.nvsFree >= 0 && st.nvsFree < NVS_MALO;
 }
 
@@ -5144,7 +5149,9 @@ function ostrzStraty(){
   const grozne = !info || info.grozne;
 
   const czesci = [];
-  if (nvsMalo(st)) czesci.push(`pamięć trwała jest prawie pełna (${st.nvsFree} wolnych wpisów)`);
+  if (nvsMalo(st)) czesci.push(typeof st.nvsProc === "number" && st.nvsProc >= 0
+    ? `pamięć pudełka jest prawie pełna (wolne ${st.nvsProc}%)`
+    : `pamięć trwała jest prawie pełna (${st.nvsFree} wolnych wpisów)`);
   if (dropped) czesci.push(`<b>${dropped}</b> ${dropped === 1 ? "zdarzenie zostało odrzucone"
                                                              : "zdarzeń zostało odrzuconych"} przez bazę`);
   if (nvs)     czesci.push(`<b>${nvs}</b> ${nvs === 1 ? "zapis do pamięci pudełka się nie udał"
@@ -5276,22 +5283,61 @@ function wierszZdarzenia(e){
    i slad po ostatnim uzupelnianiu kalendarza. Cala lista ma wlasny ekran
    (D43), bo przy kilkuset zdarzeniach nie ma sensu jej nikomu podsuwac
    po drodze do czegos innego.                                           */
-/* Wolne miejsce w pamieci trwalej pudelka, w procentach (D151).
+/* Wolne miejsce w pamieci trwalej pudelka, w procentach (D151, D152).
 
    Liczy je PUDELKO (`nvsProc`), nie aplikacja: tylko ono wie, ile z
    wolnego miejsca to rezerwa NVS, ktorej nigdy nie odda na dane. Surowe
    `nvsFree` ja wlicza, wiec pamiec zapchana do konca wygladalaby na
    piatej czesci wolnej - a to byl dokladnie stan, w ktorym od wrzesnia
    ginely zapisy (D149).
-   Starszy program pola nie wysyla - mowimy wtedy, od ktorej wersji jest,
-   zamiast pokazywac zero, ktorego nikt nie zmierzyl.                    */
+
+   PROGI (D152) sa z rachunku, nie z gustu. Po naprawie pudelko trzyma
+   stale: historie (~100 wpisow NVS), token (~30), ustawienia i sieci -
+   razem okolo 40% partycji, czyli ~60% wolnego. Pelna kolejka 60 dawek
+   dokłada ~25 punktow. Ponizej 25% jest wiec wiecej, niz da sie wytlumaczyc
+   normalna praca; ponizej 10% nie miesci sie juz nawet token (6%),
+   a zaraz potem dawka.
+
+   Kolor jest tu kolorem STANU DAWKI (D74), nie ozdoba: pelna pamiec to
+   dokladnie to, co zgubilo dawke z 7.12.                               */
+const PAMIEC_UWAGA = 25, PAMIEC_ZLE = 10;
+
+function pamiecPoziom(p){
+  if (typeof p !== "number" || p < 0) return null;
+  if (p < PAMIEC_ZLE) return { kolor:"var(--bad)",  tytul:"Prawie pełna",
+    rada:"Dawka wzięta bez internetu może przepaść. Sprawdzaj kalendarz i daj znać — po naprawie z 1.57.0 to nie powinno się zdarzyć." };
+  if (p < PAMIEC_UWAGA) return { kolor:"var(--warn)", tytul:"Zapełnia się",
+    rada:"Jeszcze bezpiecznie. Jeśli spada z dnia na dzień, daj znać — coś zjada pamięć." };
+  return { kolor:"var(--ok)", tytul:"W porządku",
+    rada:"Dawki bez internetu mają gdzie się zapisać." };
+}
+
 function pamiecPudelkaTekst(st){
   const p = st?.nvsProc;
-  if (typeof p !== "number" || p < 0)
-    return "Pudełko podaje to od programu 1.59.0.";
-  /* Bez surowego `nvsFree` obok: wlicza rezerwe, wiec przy 0% stalaby tu
-     liczba "wolnych" wpisow, ktorych nic nie zapisze. */
-  return `Wolne: <b>${p}%</b>`;
+  const poz = pamiecPoziom(p);
+  if (!poz) return `<div class="dim2">Pudełko podaje to od programu 1.59.0.</div>`;
+  /* Pasek z dwiema kreskami: widac nie tylko "ile", ale i "jak daleko do
+     progu" - jedna liczba tego nie mowi. */
+  const kreska = x => `<span style="position:absolute;left:${x}%;top:-3px;bottom:-3px;
+      width:2px;background:var(--dim2)"></span>`;
+  return `
+    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:var(--s2)">
+      <b style="color:${poz.kolor};font-size:17px">${poz.tytul}</b>
+      <span>wolne <b>${p}%</b></span>
+    </div>
+    <div style="position:relative;height:10px;margin:var(--s3) 0 var(--s1);
+         border-radius:var(--r-pill);background:var(--line)">
+      <div style="height:100%;width:${Math.min(100, p)}%;border-radius:inherit;
+           background:${poz.kolor}"></div>
+      ${kreska(PAMIEC_ZLE)}${kreska(PAMIEC_UWAGA)}
+    </div>
+    <div class="dim2" style="font-size:11px;position:relative;height:14px">
+      <span style="position:absolute;left:0">0</span>
+      <span style="position:absolute;left:${PAMIEC_ZLE}%;transform:translateX(-50%)">${PAMIEC_ZLE}</span>
+      <span style="position:absolute;left:${PAMIEC_UWAGA}%;transform:translateX(-50%)">${PAMIEC_UWAGA}</span>
+      <span style="position:absolute;right:0">100%</span>
+    </div>
+    <div style="margin-top:var(--s2)">${poz.rada}</div>`;
 }
 
 /* Jedno miejsce rysujace karte - wolane i z Diagnostyki, i przy kazdym
@@ -5943,9 +5989,12 @@ function renderStatus(st){
        „62 wybudzenia" bez czasu czuwania nie znaczy nic (D117).        */
     (opisCzuwania(st) ? wiersz("Czuwanie od ładowania", opisCzuwania(st)) : "") +
     wiersz("W kolejce pudełka", String(q)) +
-    (typeof st.nvsFree === "number" && st.nvsFree >= 0
+    (typeof st.nvsProc === "number" && st.nvsProc >= 0
+       ? wiersz("Wolnej pamięci", `${st.nvsProc}%` +
+           (nvsMalo(st) ? ` <span style="color:var(--bad)">mało</span>` : ""))
+     : typeof st.nvsFree === "number" && st.nvsFree >= 0
        ? wiersz("Wolnej pamięci", `${st.nvsFree}` +
-           (st.nvsFree < NVS_MALO ? ` <span style="color:var(--bad)">mało</span>` : "")) : "") +
+           (nvsMalo(st) ? ` <span style="color:var(--bad)">mało</span>` : "")) : "") +
     /* DRGANIA STYKU — to jest POMIAR, nie ozdoba.
 
        Kontaktron to styk mechaniczny; przy zakręcaniu wieczka magnes

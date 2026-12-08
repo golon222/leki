@@ -117,6 +117,10 @@ addEventListener("DOMContentLoaded", () => {
       sprawdzalne tylko okiem.                                        */
   /*  ?klapka=3 pokazuje baner "Komora 3 - otwarte od ..." (D148).
       Stan otwarcia trwa chwile i trudno go zlapac na zrzucie.      */
+  /* ?pamiec=4 - procent wolnej pamieci pudelka (D152), zeby obejrzec
+     kazdy z trzech progow bez czekania, az pudelko sie zapcha. */
+  const pm = q.get("pamiec");
+  if (pm !== null && stan.status) stan.status.nvsProc = Number(pm);
   const kl = q.get("klapka");
   if (kl && stan.status) {
     stan.status.boxOpen   = true;

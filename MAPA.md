@@ -12,7 +12,7 @@ sed -n '2800,2960p' index.html          # jeden obszar
 grep -n "nazwaFunkcji" index.html       # gdy znasz nazwe
 ```
 
-## `index.html` — 9153 linii, ~130 tys. tokenow
+## `index.html` — 9202 linii, ~130 tys. tokenow
 
 Ekrany (`<section>`) i dwa duze bloki. Zakladki `tab-*` odpowiadaja
 pozycjom w pasku nawigacji i podekranom Ustawien.
@@ -60,28 +60,28 @@ pozycjom w pasku nawigacji i podekranom Ustawien.
 | 4572 | 4584 | STATUS PUDEŁKA |
 | 4585 | 4734 | DIAGNOSTYKA — surowe zdarzenia z pudełka obok tego, co aplikacja |
 | 4735 | 4896 | KOLEJKA ZAPISÓW — to samo, co pudełko ma w pamięci nieulotnej. |
-| 4897 | 5179 | OSTRZEŻENIA — celowo NIE schowane w Diagnostyce |
-| 5180 | 5220 | KOLEJKA, KTÓRA NIE SCHODZI |
-| 5221 | 5343 | EKRAN, KTÓRY SIĘ NIE NARYSOWAŁ |
-| 5344 | 6030 | EKRAN ZDARZEN |
-| 6031 | 6149 | ZAPAS TABLETEK |
-| 6150 | 6504 | USTAWIENIA |
-| 6505 | 6812 | POWIADOMIENIA NA TELEFON — BOT TELEGRAM (D67) |
-| 6813 | 7288 | AKTUALIZACJA PROGRAMU PUDEŁKA (D59) |
-| 7289 | 7660 | SIECI WIDZIANE PRZEZ PUDEŁKO |
-| 7661 | 7871 | ANALIZA |
-| 7872 | 8257 | WYKRESY ANALIZY |
-| 8258 | 8414 | RAPORT |
-| 8415 | 8476 | KONTEKST DNIA (TAGI) |
-| 8477 | 8527 | KOPIA ZAPASOWA |
-| 8528 | 8741 | KOPIA NA TELEGRAM |
-| 8742 | 8807 | WIEK KOPII |
-| 8808 | 8948 | ODTWARZANIE Z KOPII |
-| 8949 | 9023 | KOPIE Z BAZY |
-| 9024 | 9111 | NAWIGACJA |
-| 9112 | 9153 | AUTOMATYCZNA AKTUALIZACJA |
+| 4897 | 5186 | OSTRZEŻENIA — celowo NIE schowane w Diagnostyce |
+| 5187 | 5227 | KOLEJKA, KTÓRA NIE SCHODZI |
+| 5228 | 5389 | EKRAN, KTÓRY SIĘ NIE NARYSOWAŁ |
+| 5390 | 6079 | EKRAN ZDARZEN |
+| 6080 | 6198 | ZAPAS TABLETEK |
+| 6199 | 6553 | USTAWIENIA |
+| 6554 | 6861 | POWIADOMIENIA NA TELEFON — BOT TELEGRAM (D67) |
+| 6862 | 7337 | AKTUALIZACJA PROGRAMU PUDEŁKA (D59) |
+| 7338 | 7709 | SIECI WIDZIANE PRZEZ PUDEŁKO |
+| 7710 | 7920 | ANALIZA |
+| 7921 | 8306 | WYKRESY ANALIZY |
+| 8307 | 8463 | RAPORT |
+| 8464 | 8525 | KONTEKST DNIA (TAGI) |
+| 8526 | 8576 | KOPIA ZAPASOWA |
+| 8577 | 8790 | KOPIA NA TELEGRAM |
+| 8791 | 8856 | WIEK KOPII |
+| 8857 | 8997 | ODTWARZANIE Z KOPII |
+| 8998 | 9072 | KOPIE Z BAZY |
+| 9073 | 9160 | NAWIGACJA |
+| 9161 | 9202 | AUTOMATYCZNA AKTUALIZACJA |
 
-**Funkcje** (233) — nazwa i linia deklaracji:
+**Funkcje** (234) — nazwa i linia deklaracji:
 
 *KONFIGURACJA — wklej z Firebase Console → Ustawienia projektu* — `opisPlikFirmware`&nbsp;2208, `wersjaZTelegramem`&nbsp;2217, `wersjaZOtwarciem`&nbsp;2229, `pudelkoZnane`&nbsp;2235, `wybranePudelko`&nbsp;2237, `korzenDanych`&nbsp;2261, `odmowaRegul`&nbsp;2280, `sprawdzDostepPudelek`&nbsp;2285, `wybierzPudelko`&nbsp;2308, `profilTydzien`&nbsp;2370, `ustawProfil`&nbsp;2375
 
@@ -125,43 +125,43 @@ pozycjom w pasku nawigacji i podekranom Ustawien.
 
 *KOLEJKA ZAPISÓW — to samo, co pudełko ma w pamięci nieulotnej.* — `magazyn`&nbsp;4752, `oczekWczytaj`&nbsp;4760, `oczekZapisz`&nbsp;4765, `oczekIle`&nbsp;4768, `zapiszPewnie`&nbsp;4778, `zapiszCfg`&nbsp;4816, `bazaOdmowila`&nbsp;4834, `oczekWyslij`&nbsp;4858, `oczekOdmowy`&nbsp;4895
 
-*OSTRZEŻENIA — celowo NIE schowane w Diagnostyce* — `ostrzKolejka`&nbsp;4911, `ostrzReguly`&nbsp;4933, `lm`&nbsp;4972, `ostrzMilczy`&nbsp;4978, `nvsMalo`&nbsp;5058, `opisNvsFailKey`&nbsp;5070, `stratyDotyczaLeku`&nbsp;5123, `ostrzStraty`&nbsp;5135, `stratyCicho`&nbsp;5169
+*OSTRZEŻENIA — celowo NIE schowane w Diagnostyce* — `ostrzKolejka`&nbsp;4911, `ostrzReguly`&nbsp;4933, `lm`&nbsp;4972, `ostrzMilczy`&nbsp;4978, `nvsMalo`&nbsp;5058, `opisNvsFailKey`&nbsp;5075, `stratyDotyczaLeku`&nbsp;5128, `ostrzStraty`&nbsp;5140, `stratyCicho`&nbsp;5176
 
-*KOLEJKA, KTÓRA NIE SCHODZI* — `ostrzZatkana`&nbsp;5201
+*KOLEJKA, KTÓRA NIE SCHODZI* — `ostrzZatkana`&nbsp;5208
 
-*EKRAN, KTÓRY SIĘ NIE NARYSOWAŁ* — `ostrzRysowanie`&nbsp;5231, `renderOstrzezenia`&nbsp;5246, `bezPokrycia`&nbsp;5256, `wierszZdarzenia`&nbsp;5262, `pamiecPudelkaTekst`&nbsp;5288, `renderPamiec`&nbsp;5299, `renderDiag`&nbsp;5304
+*EKRAN, KTÓRY SIĘ NIE NARYSOWAŁ* — `ostrzRysowanie`&nbsp;5238, `renderOstrzezenia`&nbsp;5253, `bezPokrycia`&nbsp;5263, `wierszZdarzenia`&nbsp;5269, `pamiecPoziom`&nbsp;5305, `pamiecPudelkaTekst`&nbsp;5315, `renderPamiec`&nbsp;5345, `renderDiag`&nbsp;5350
 
-*EKRAN ZDARZEN* — `evFiltr`&nbsp;5360, `evPasuje`&nbsp;5365, `renderEvents`&nbsp;5377, `opisPomiaruBaterii`&nbsp;5437, `nazwaOtwarcia`&nbsp;5449, `opisOtwartej`&nbsp;5467, `renderOpenWarn`&nbsp;5474, `minutyDoPelna`&nbsp;5535, `opisLadowania`&nbsp;5547, `opisLadowaniaCzujnik`&nbsp;5572, `dni`&nbsp;5588, `opisLadowan`&nbsp;5591, `tempoZHistorii`&nbsp;5644, `prognozaDni`&nbsp;5653, `opisPrognozy`&nbsp;5665, `czasKrotko`&nbsp;5687, `opisCzuwania`&nbsp;5695, `renderStatus`&nbsp;5713
+*EKRAN ZDARZEN* — `evFiltr`&nbsp;5406, `evPasuje`&nbsp;5411, `renderEvents`&nbsp;5423, `opisPomiaruBaterii`&nbsp;5483, `nazwaOtwarcia`&nbsp;5495, `opisOtwartej`&nbsp;5513, `renderOpenWarn`&nbsp;5520, `minutyDoPelna`&nbsp;5581, `opisLadowania`&nbsp;5593, `opisLadowaniaCzujnik`&nbsp;5618, `dni`&nbsp;5634, `opisLadowan`&nbsp;5637, `tempoZHistorii`&nbsp;5690, `prognozaDni`&nbsp;5699, `opisPrognozy`&nbsp;5711, `czasKrotko`&nbsp;5733, `opisCzuwania`&nbsp;5741, `renderStatus`&nbsp;5759
 
-*ZAPAS TABLETEK* — `yesterdayKey`&nbsp;6034, `dayAfter`&nbsp;6037, `pillsBaseInfo`&nbsp;6048, `settlePills`&nbsp;6058, `dniZapasu`&nbsp;6098, `renderPills`&nbsp;6111, `savePills`&nbsp;6132, `setPills`&nbsp;6143
+*ZAPAS TABLETEK* — `yesterdayKey`&nbsp;6083, `dayAfter`&nbsp;6086, `pillsBaseInfo`&nbsp;6097, `settlePills`&nbsp;6107, `dniZapasu`&nbsp;6147, `renderPills`&nbsp;6160, `savePills`&nbsp;6181, `setPills`&nbsp;6192
 
-*USTAWIENIA* — `opisLeku`&nbsp;6161, `renderKafelki`&nbsp;6167, `renderPudelka`&nbsp;6202, `renderSettings`&nbsp;6244, `tydzienZPol`&nbsp;6303, `renderWeekEditor`&nbsp;6315, `odswiezPodpowiedzTygodnia`&nbsp;6332, `tydzienZmieniony`&nbsp;6346, `rownajTydzien`&nbsp;6347, `renderPlanList`&nbsp;6395, `renderExceptions`&nbsp;6422, `wyslijSiec`&nbsp;6480
+*USTAWIENIA* — `opisLeku`&nbsp;6210, `renderKafelki`&nbsp;6216, `renderPudelka`&nbsp;6251, `renderSettings`&nbsp;6293, `tydzienZPol`&nbsp;6352, `renderWeekEditor`&nbsp;6364, `odswiezPodpowiedzTygodnia`&nbsp;6381, `tydzienZmieniony`&nbsp;6395, `rownajTydzien`&nbsp;6396, `renderPlanList`&nbsp;6444, `renderExceptions`&nbsp;6471, `wyslijSiec`&nbsp;6529
 
-*POWIADOMIENIA NA TELEFON — BOT TELEGRAM (D67)* — `tgTokenPoprawny`&nbsp;6522, `tgZapytaj`&nbsp;6532, `tgKodParowania`&nbsp;6572, `tgZnajdzCzat`&nbsp;6588, `tgPolacz`&nbsp;6656, `tgProbna`&nbsp;6689, `tgOdlacz`&nbsp;6696, `renderTgStan`&nbsp;6718
+*POWIADOMIENIA NA TELEFON — BOT TELEGRAM (D67)* — `tgTokenPoprawny`&nbsp;6571, `tgZapytaj`&nbsp;6581, `tgKodParowania`&nbsp;6621, `tgZnajdzCzat`&nbsp;6637, `tgPolacz`&nbsp;6705, `tgProbna`&nbsp;6738, `tgOdlacz`&nbsp;6745, `renderTgStan`&nbsp;6767
 
-*AKTUALIZACJA PROGRAMU PUDEŁKA (D59)* — `sprawdzAktualizacje`&nbsp;6833, `pobierzOpisFirmware`&nbsp;6839, `wyslijAktualizacje`&nbsp;6862, `anulujAktualizacje`&nbsp;6907, `renderOta`&nbsp;6913, `renderNetStan`&nbsp;7215
+*AKTUALIZACJA PROGRAMU PUDEŁKA (D59)* — `sprawdzAktualizacje`&nbsp;6882, `pobierzOpisFirmware`&nbsp;6888, `wyslijAktualizacje`&nbsp;6911, `anulujAktualizacje`&nbsp;6956, `renderOta`&nbsp;6962, `renderNetStan`&nbsp;7264
 
-*SIECI WIDZIANE PRZEZ PUDEŁKO* — `opisSygnalu`&nbsp;7300, `renderSkan`&nbsp;7306, `szukajSieci`&nbsp;7358, `wybierzSiec`&nbsp;7366, `wyslijPolecenieSieci`&nbsp;7384, `siecZIndeksu`&nbsp;7394, `tzChanged`&nbsp;7428, `cfgTime`&nbsp;7433, `addSlot`&nbsp;7441, `zapiszPlanDnia`&nbsp;7454, `saveConfig`&nbsp;7472, `inrKrokiZakresu`&nbsp;7543, `opcjeInr`&nbsp;7550, `inrZakresZmieniony`&nbsp;7561, `wypelnijListyZakresu`&nbsp;7574, `saveInrRange`&nbsp;7585, `wypelnijListeOdstepu`&nbsp;7619, `saveInrEvery`&nbsp;7632, `odswiezPodpowiedzInr`&nbsp;7642
+*SIECI WIDZIANE PRZEZ PUDEŁKO* — `opisSygnalu`&nbsp;7349, `renderSkan`&nbsp;7355, `szukajSieci`&nbsp;7407, `wybierzSiec`&nbsp;7415, `wyslijPolecenieSieci`&nbsp;7433, `siecZIndeksu`&nbsp;7443, `tzChanged`&nbsp;7477, `cfgTime`&nbsp;7482, `addSlot`&nbsp;7490, `zapiszPlanDnia`&nbsp;7503, `saveConfig`&nbsp;7521, `inrKrokiZakresu`&nbsp;7592, `opcjeInr`&nbsp;7599, `inrZakresZmieniony`&nbsp;7610, `wypelnijListyZakresu`&nbsp;7623, `saveInrRange`&nbsp;7634, `wypelnijListeOdstepu`&nbsp;7668, `saveInrEvery`&nbsp;7681, `odswiezPodpowiedzInr`&nbsp;7691
 
-*ANALIZA* — `openTimeOf`&nbsp;7667, `openMinutes`&nbsp;7673, `sredniaPora`&nbsp;7697, `kwantyl`&nbsp;7705, `dniMiedzy`&nbsp;7713, `odstepyZPunktow`&nbsp;7727, `analyze`&nbsp;7736, `inrContext`&nbsp;7838
+*ANALIZA* — `openTimeOf`&nbsp;7716, `openMinutes`&nbsp;7722, `sredniaPora`&nbsp;7746, `kwantyl`&nbsp;7754, `dniMiedzy`&nbsp;7762, `odstepyZPunktow`&nbsp;7776, `analyze`&nbsp;7785, `inrContext`&nbsp;7887
 
-*WYKRESY ANALIZY* — `komorkaRytmu`&nbsp;7897, `rytmSVG`&nbsp;7909, `poryWCzasieSVG`&nbsp;7971, `iskraSVG`&nbsp;8039, `dowSVG`&nbsp;8067, `dniRytmu`&nbsp;8103, `skutecznoscTygodniami`&nbsp;8124, `renderAnalysis`&nbsp;8152
+*WYKRESY ANALIZY* — `komorkaRytmu`&nbsp;7946, `rytmSVG`&nbsp;7958, `poryWCzasieSVG`&nbsp;8020, `iskraSVG`&nbsp;8088, `dowSVG`&nbsp;8116, `dniRytmu`&nbsp;8152, `skutecznoscTygodniami`&nbsp;8173, `renderAnalysis`&nbsp;8201
 
-*RAPORT* — `collectRows`&nbsp;8259, `makeReport`&nbsp;8296
+*RAPORT* — `collectRows`&nbsp;8308, `makeReport`&nbsp;8345
 
-*KONTEKST DNIA (TAGI)* — `tagiDnia`&nbsp;8447, `tagiPrzed`&nbsp;8455, `tagPrzelacz`&nbsp;8464
+*KONTEKST DNIA (TAGI)* — `tagiDnia`&nbsp;8496, `tagiPrzed`&nbsp;8504, `tagPrzelacz`&nbsp;8513
 
-*KOPIA ZAPASOWA* — `zbierzKopie`&nbsp;8507, `opisKopii`&nbsp;8517
+*KOPIA ZAPASOWA* — `zbierzKopie`&nbsp;8556, `opisKopii`&nbsp;8566
 
-*KOPIA NA TELEGRAM* — `tgKopiaUst`&nbsp;8562, `tgCzatKopii`&nbsp;8569, `odswiezKopie`&nbsp;8576, `tgKopiaCzatZapisz`&nbsp;8584, `tgKopiaCzatZnajdz`&nbsp;8604, `tgKopiaWlacz`&nbsp;8634, `tgKopiaWylacz`&nbsp;8653, `kopiaNaTelegram`&nbsp;8662, `kopiaAutomat`&nbsp;8713
+*KOPIA NA TELEGRAM* — `tgKopiaUst`&nbsp;8611, `tgCzatKopii`&nbsp;8618, `odswiezKopie`&nbsp;8625, `tgKopiaCzatZapisz`&nbsp;8633, `tgKopiaCzatZnajdz`&nbsp;8653, `tgKopiaWlacz`&nbsp;8683, `tgKopiaWylacz`&nbsp;8702, `kopiaNaTelegram`&nbsp;8711, `kopiaAutomat`&nbsp;8762
 
-*WIEK KOPII* — `dniOdDaty`&nbsp;8760, `wiekKopiiTxt`&nbsp;8766, `renderKopiaStan`&nbsp;8774, `zapiszKopie`&nbsp;8789
+*WIEK KOPII* — `dniOdDaty`&nbsp;8809, `wiekKopiiTxt`&nbsp;8815, `renderKopiaStan`&nbsp;8823, `zapiszKopie`&nbsp;8838
 
-*ODTWARZANIE Z KOPII* — `policzOdtworzenie`&nbsp;8823, `ustawieniaDoOdtworzenia`&nbsp;8871, `wczytajKopie`&nbsp;8886, `kopiaCzytelna`&nbsp;8891, `odtworzKopie`&nbsp;8901, `kopiaWybrana`&nbsp;8934
+*ODTWARZANIE Z KOPII* — `policzOdtworzenie`&nbsp;8872, `ustawieniaDoOdtworzenia`&nbsp;8920, `wczytajKopie`&nbsp;8935, `kopiaCzytelna`&nbsp;8940, `odtworzKopie`&nbsp;8950, `kopiaWybrana`&nbsp;8983
 
-*KOPIE Z BAZY* — `kopieZBazy`&nbsp;8958, `odtworzZBazy`&nbsp;8990, `exportCsv`&nbsp;9002
+*KOPIE Z BAZY* — `kopieZBazy`&nbsp;9007, `odtworzZBazy`&nbsp;9039, `exportCsv`&nbsp;9051
 
-*NAWIGACJA* — `wrocZEkranu`&nbsp;9110
+*NAWIGACJA* — `wrocZEkranu`&nbsp;9159
 
 
 ---
