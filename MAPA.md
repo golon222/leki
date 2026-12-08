@@ -166,74 +166,74 @@ pozycjom w pasku nawigacji i podekranom Ustawien.
 
 ---
 
-## `firmware/PillBox/PillBox.ino` — 6981 linii
+## `firmware/PillBox/PillBox.ino` — 7062 linii
 
 | od | do | blok |
 |---|---|---|
 | 1 | 64 | PillBox.ino  -  Inteligentne pudelko na leki / IoT Pill Reminder |
 | 65 | 341 | PAMIEC RTC  (przezywa deep sleep, ginie po odlaczeniu zasilania) |
-| 342 | 620 | STAN GLOBALNY |
-| 621 | 883 | 1.  POMIAR BATERII |
-| 884 | 1046 | 2.  BUZZER  (pasywny piezo -> PWM przez LEDC) |
-| 1047 | 1234 | 3.  GPIO / WYBUDZANIE |
-| 1235 | 1349 | 4.  HARMONOGRAM |
-| 1350 | 1475 | 4a.  DNI BEZ LEKU |
-| 1476 | 1497 | 4b.  PUDELKO ZOSTAWIONE OTWARTE |
-| 1498 | 1630 | 4c.  DZIENNIK WIECZKA - USUNIETY (D109) |
-| 1631 | 1882 | 5.  KOLEJKA OFFLINE  (Preferences / NVS - pierscien) |
-| 1883 | 2399 | 6.  WiFi |
-| 2400 | 3489 | 7.  FIREBASE  (REST: Auth email/haslo + Realtime Database) |
-| 3490 | 3874 | 8.  ZDARZENIA |
-| 3875 | 3930 | 9.  ALARM |
-| 3931 | 4149 | 10.  PORTAL KONFIGURACJI WiFi  (zamiast Bluetooth) |
-| 4150 | 4641 | 10a2. AKTUALIZACJA PROGRAMU PRZEZ WIFI  (OTA)   -  D59 |
-| 4642 | 4761 | 10b. CZARNA SKRZYNKA |
-| 4762 | 5158 | 10c. GESTY SERWISOWE I AUTOTEST |
-| 5159 | 5581 | 10b. POWIADOMIENIA NA TELEFON  (bot Telegram, D67) |
-| 5582 | 6212 | 11.  DEEP SLEEP |
-| 6213 | 6981 | 12.  SETUP  =  cala logika (loop() nigdy nie jest osiagany) |
+| 342 | 621 | STAN GLOBALNY |
+| 622 | 884 | 1.  POMIAR BATERII |
+| 885 | 1047 | 2.  BUZZER  (pasywny piezo -> PWM przez LEDC) |
+| 1048 | 1235 | 3.  GPIO / WYBUDZANIE |
+| 1236 | 1350 | 4.  HARMONOGRAM |
+| 1351 | 1476 | 4a.  DNI BEZ LEKU |
+| 1477 | 1498 | 4b.  PUDELKO ZOSTAWIONE OTWARTE |
+| 1499 | 1631 | 4c.  DZIENNIK WIECZKA - USUNIETY (D109) |
+| 1632 | 1944 | 5.  KOLEJKA OFFLINE  (Preferences / NVS - pierscien) |
+| 1945 | 2461 | 6.  WiFi |
+| 2462 | 3551 | 7.  FIREBASE  (REST: Auth email/haslo + Realtime Database) |
+| 3552 | 3936 | 8.  ZDARZENIA |
+| 3937 | 3992 | 9.  ALARM |
+| 3993 | 4211 | 10.  PORTAL KONFIGURACJI WiFi  (zamiast Bluetooth) |
+| 4212 | 4703 | 10a2. AKTUALIZACJA PROGRAMU PRZEZ WIFI  (OTA)   -  D59 |
+| 4704 | 4838 | 10b. CZARNA SKRZYNKA |
+| 4839 | 5235 | 10c. GESTY SERWISOWE I AUTOTEST |
+| 5236 | 5658 | 10b. POWIADOMIENIA NA TELEFON  (bot Telegram, D67) |
+| 5659 | 6289 | 11.  DEEP SLEEP |
+| 6290 | 7062 | 12.  SETUP  =  cala logika (loop() nigdy nie jest osiagany) |
 
-**Funkcje** (186):
+**Funkcje** (189):
 
-*STAN GLOBALNY* — `zanotujNvsFail`&nbsp;420, `nvsPutStr`&nbsp;439, `nvsPutU16`&nbsp;462, `nvsPutU32`&nbsp;485, `nvsPutI16`&nbsp;511, `nvsPutU8`&nbsp;518, `nvsWolneWpisy`&nbsp;533, `radioDolicz`&nbsp;584, `syncTimeNTP`&nbsp;592, `logbookJson`&nbsp;593, `setTakenDay`&nbsp;598, `note`&nbsp;600, `awakeTooLong`&nbsp;614, `extendAwake`&nbsp;616
+*STAN GLOBALNY* — `zanotujNvsFail`&nbsp;420, `nvsPutStr`&nbsp;439, `nvsPutU16`&nbsp;462, `nvsPutU32`&nbsp;485, `nvsPutI16`&nbsp;511, `nvsPutU8`&nbsp;518, `nvsWolneWpisy`&nbsp;533, `radioDolicz`&nbsp;584, `syncTimeNTP`&nbsp;592, `logbookJson`&nbsp;593, `setTakenDay`&nbsp;598, `kolejkaZwolnijMiejsce`&nbsp;599, `note`&nbsp;601, `awakeTooLong`&nbsp;615, `extendAwake`&nbsp;617
 
-*1.  POMIAR BATERII* — `readBatteryRaw`&nbsp;629, `battPercentFromCurve`&nbsp;685, `resetBatteryFilter`&nbsp;717, `zapiszKoniecLadowania`&nbsp;740, `trackCharging`&nbsp;755, `battSmooth`&nbsp;809, `readBattery`&nbsp;861
+*1.  POMIAR BATERII* — `readBatteryRaw`&nbsp;630, `battPercentFromCurve`&nbsp;686, `resetBatteryFilter`&nbsp;718, `zapiszKoniecLadowania`&nbsp;741, `trackCharging`&nbsp;756, `battSmooth`&nbsp;810, `readBattery`&nbsp;862
 
-*2.  BUZZER  (pasywny piezo -> PWM przez LEDC)* — `buzzerInit`&nbsp;887, `buzzerTone`&nbsp;896, `buzzerTonCicho`&nbsp;907, `buzzerOff`&nbsp;916, `beepAck`&nbsp;928, `beepErr`&nbsp;952, `beepQueued`&nbsp;962, `beepAlreadyTaken`&nbsp;972, `beepNowaWersja`&nbsp;997, `beepLowStock`&nbsp;1007, `beepLowBattery`&nbsp;1016, `beepBoxOpen`&nbsp;1032, `beepCharging`&nbsp;1040
+*2.  BUZZER  (pasywny piezo -> PWM przez LEDC)* — `buzzerInit`&nbsp;888, `buzzerTone`&nbsp;897, `buzzerTonCicho`&nbsp;908, `buzzerOff`&nbsp;917, `beepAck`&nbsp;929, `beepErr`&nbsp;953, `beepQueued`&nbsp;963, `beepAlreadyTaken`&nbsp;973, `beepNowaWersja`&nbsp;998, `beepLowStock`&nbsp;1008, `beepLowBattery`&nbsp;1017, `beepBoxOpen`&nbsp;1033, `beepCharging`&nbsp;1041
 
-*3.  GPIO / WYBUDZANIE* — `configureInputs`&nbsp;1050, `powodResetuOpis`&nbsp;1072, `zanotujReset`&nbsp;1090, `reedPoziomStabilny`&nbsp;1135, `boxIsOpen`&nbsp;1159, `boxIsOpenPewnie`&nbsp;1178, `buttonPressed`&nbsp;1182, `wakeName`&nbsp;1184
+*3.  GPIO / WYBUDZANIE* — `configureInputs`&nbsp;1051, `powodResetuOpis`&nbsp;1073, `zanotujReset`&nbsp;1091, `reedPoziomStabilny`&nbsp;1136, `boxIsOpen`&nbsp;1160, `boxIsOpenPewnie`&nbsp;1179, `buttonPressed`&nbsp;1183, `wakeName`&nbsp;1185
 
-*4.  HARMONOGRAM* — `godzinaPoprawna`&nbsp;1248, `parseSchedule`&nbsp;1257, `loadSchedule`&nbsp;1270, `saveSchedule`&nbsp;1293, `localMinutesOfDay`&nbsp;1304, `slotMinutes`&nbsp;1311, `localDayNumber`&nbsp;1320, `matchSlot`&nbsp;1328, `secondsToDayBoundary`&nbsp;1343
+*4.  HARMONOGRAM* — `godzinaPoprawna`&nbsp;1249, `parseSchedule`&nbsp;1258, `loadSchedule`&nbsp;1271, `saveSchedule`&nbsp;1294, `localMinutesOfDay`&nbsp;1305, `slotMinutes`&nbsp;1312, `localDayNumber`&nbsp;1321, `matchSlot`&nbsp;1329, `secondsToDayBoundary`&nbsp;1344
 
-*4a.  DNI BEZ LEKU* — `localWeekday`&nbsp;1370, `dateKeyToNum`&nbsp;1378, `dawkaNaDobe`&nbsp;1391, `dzisBezLeku`&nbsp;1401, `parseDoseWeek`&nbsp;1410, `parseDoseEx`&nbsp;1428, `saveDosing`&nbsp;1450, `loadDosing`&nbsp;1463
+*4a.  DNI BEZ LEKU* — `localWeekday`&nbsp;1371, `dateKeyToNum`&nbsp;1379, `dawkaNaDobe`&nbsp;1392, `dzisBezLeku`&nbsp;1402, `parseDoseWeek`&nbsp;1411, `parseDoseEx`&nbsp;1429, `saveDosing`&nbsp;1451, `loadDosing`&nbsp;1464
 
-*4b.  PUDELKO ZOSTAWIONE OTWARTE* — `openWarnSecondsLeft`&nbsp;1487
+*4b.  PUDELKO ZOSTAWIONE OTWARTE* — `openWarnSecondsLeft`&nbsp;1488
 
-*4c.  DZIENNIK WIECZKA - USUNIETY (D109)* — `jsonEscape`&nbsp;1521, `nvsFailLogDoWyslania`&nbsp;1537, `nvsFailLogJson`&nbsp;1547, `nvsFailLogOznaczWyslany`&nbsp;1565, `trackBoxOpen`&nbsp;1569, `secondsToNextSlot`&nbsp;1616
+*4c.  DZIENNIK WIECZKA - USUNIETY (D109)* — `jsonEscape`&nbsp;1522, `nvsFailLogDoWyslania`&nbsp;1538, `nvsFailLogJson`&nbsp;1548, `nvsFailLogOznaczWyslany`&nbsp;1566, `trackBoxOpen`&nbsp;1570, `secondsToNextSlot`&nbsp;1617
 
-*5.  KOLEJKA OFFLINE  (Preferences / NVS - pierscien)* — `rekordTs`&nbsp;1647, `rekordBezDaty`&nbsp;1654, `tsDoBazy`&nbsp;1663, `queuePush`&nbsp;1667, `queueCount`&nbsp;1690, `queuePeek`&nbsp;1697, `queuePop`&nbsp;1712, `queueDrop`&nbsp;1731, `przesunZnaczniki`&nbsp;1755, `queueShiftTimestamps`&nbsp;1770, `queueNadajCzas`&nbsp;1818, `queueEpokaSkasuj`&nbsp;1861
+*5.  KOLEJKA OFFLINE  (Preferences / NVS - pierscien)* — `rekordTs`&nbsp;1648, `rekordBezDaty`&nbsp;1655, `tsDoBazy`&nbsp;1664, `queuePush`&nbsp;1668, `queueCount`&nbsp;1706, `queuePeek`&nbsp;1713, `queuePop`&nbsp;1744, `queueSprzatnij`&nbsp;1769, `queueDrop`&nbsp;1793, `przesunZnaczniki`&nbsp;1817, `queueShiftTimestamps`&nbsp;1832, `queueNadajCzas`&nbsp;1880, `queueEpokaSkasuj`&nbsp;1923
 
-*6.  WiFi* — `netKlucz`&nbsp;1900, `wifiSieciCount`&nbsp;1904, `wifiSiecSsid`&nbsp;1911, `wifiSiecPass`&nbsp;1920, `wifiListeZapisz`&nbsp;1947, `wifiListeCzytaj`&nbsp;1971, `wifiSiecDodaj`&nbsp;1984, `wifiSiecUsun`&nbsp;2015, `wifiSiecPriorytet`&nbsp;2048, `zapamietajAp`&nbsp;2078, `apPodpowiedzPasuje`&nbsp;2089, `wifiBeginZPodpowiedzia`&nbsp;2097, `wifiCzekajNaLacze`&nbsp;2130, `wifiSprobuj`&nbsp;2143, `netSkadZnany`&nbsp;2180, `netSkadZapamietaj`&nbsp;2195, `wifiConnect`&nbsp;2207, `wifiOff`&nbsp;2330, `wifiUspij`&nbsp;2344, `syncTimeNTP`&nbsp;2350
+*6.  WiFi* — `netKlucz`&nbsp;1962, `wifiSieciCount`&nbsp;1966, `wifiSiecSsid`&nbsp;1973, `wifiSiecPass`&nbsp;1982, `wifiListeZapisz`&nbsp;2009, `wifiListeCzytaj`&nbsp;2033, `wifiSiecDodaj`&nbsp;2046, `wifiSiecUsun`&nbsp;2077, `wifiSiecPriorytet`&nbsp;2110, `zapamietajAp`&nbsp;2140, `apPodpowiedzPasuje`&nbsp;2151, `wifiBeginZPodpowiedzia`&nbsp;2159, `wifiCzekajNaLacze`&nbsp;2192, `wifiSprobuj`&nbsp;2205, `netSkadZnany`&nbsp;2242, `netSkadZapamietaj`&nbsp;2257, `wifiConnect`&nbsp;2269, `wifiOff`&nbsp;2392, `wifiUspij`&nbsp;2406, `syncTimeNTP`&nbsp;2412
 
-*7.  FIREBASE  (REST: Auth email/haslo + Realtime Database)* — `tokenZPamieci`&nbsp;2417, `zapomnijToken`&nbsp;2426, `hasloJestPrawdziwe`&nbsp;2471, `hasloZPamieci`&nbsp;2476, `hasloWPamieci`&nbsp;2485, `hasloUtrwal`&nbsp;2489, `hasloDoLogowania`&nbsp;2502, `tgTokenZPamieci`&nbsp;2522, `tgChatZPamieci`&nbsp;2529, `tgSkonfigurowany`&nbsp;2538, `tgUtrwal`&nbsp;2545, `tgZapomnij`&nbsp;2557, `firebaseSignIn`&nbsp;2591, `rtdbUrl`&nbsp;2686, `rtdbSend`&nbsp;2708, `rekordKompletny`&nbsp;2735, `pushEventRecord`&nbsp;2744, `pushLidState`&nbsp;2801, `otaSumaZPamieci`&nbsp;2852, `otaSumaWgranej`&nbsp;2874, `pushStatus`&nbsp;2897, `fetchConfig`&nbsp;3123, `trwaleOdrzucony`&nbsp;3447, `flushQueue`&nbsp;3451
+*7.  FIREBASE  (REST: Auth email/haslo + Realtime Database)* — `tokenZPamieci`&nbsp;2479, `zapomnijToken`&nbsp;2488, `hasloJestPrawdziwe`&nbsp;2533, `hasloZPamieci`&nbsp;2538, `hasloWPamieci`&nbsp;2547, `hasloUtrwal`&nbsp;2551, `hasloDoLogowania`&nbsp;2564, `tgTokenZPamieci`&nbsp;2584, `tgChatZPamieci`&nbsp;2591, `tgSkonfigurowany`&nbsp;2600, `tgUtrwal`&nbsp;2607, `tgZapomnij`&nbsp;2619, `firebaseSignIn`&nbsp;2653, `rtdbUrl`&nbsp;2748, `rtdbSend`&nbsp;2770, `rekordKompletny`&nbsp;2797, `pushEventRecord`&nbsp;2806, `pushLidState`&nbsp;2863, `otaSumaZPamieci`&nbsp;2914, `otaSumaWgranej`&nbsp;2936, `pushStatus`&nbsp;2959, `fetchConfig`&nbsp;3185, `trwaleOdrzucony`&nbsp;3509, `flushQueue`&nbsp;3513
 
-*8.  ZDARZENIA* — `makeRecordAt`&nbsp;3493, `makeRecord`&nbsp;3515, `loadDayMarkers`&nbsp;3525, `clearDayMarkers`&nbsp;3544, `setTakenDay`&nbsp;3558, `setRolloverDay`&nbsp;3566, `zapiszDawke`&nbsp;3596, `oznaczAlarmObsluzony`&nbsp;3639, `alarmJuzObsluzony`&nbsp;3672, `ostatniSlotDoby`&nbsp;3698, `juzDzisBrane`&nbsp;3708, `checkDayRollover`&nbsp;3715, `reportEvent`&nbsp;3797
+*8.  ZDARZENIA* — `makeRecordAt`&nbsp;3555, `makeRecord`&nbsp;3577, `loadDayMarkers`&nbsp;3587, `clearDayMarkers`&nbsp;3606, `setTakenDay`&nbsp;3620, `setRolloverDay`&nbsp;3628, `zapiszDawke`&nbsp;3658, `oznaczAlarmObsluzony`&nbsp;3701, `alarmJuzObsluzony`&nbsp;3734, `ostatniSlotDoby`&nbsp;3760, `juzDzisBrane`&nbsp;3770, `checkDayRollover`&nbsp;3777, `reportEvent`&nbsp;3859
 
-*9.  ALARM* — `alarmPotwierdzony`&nbsp;3898, `runAlarmWindow`&nbsp;3903
+*9.  ALARM* — `alarmPotwierdzony`&nbsp;3960, `runAlarmWindow`&nbsp;3965
 
-*10.  PORTAL KONFIGURACJI WiFi  (zamiast Bluetooth)* — `htmlEscape`&nbsp;3944, `portalPage`&nbsp;3958, `startWifiPortal`&nbsp;4002
+*10.  PORTAL KONFIGURACJI WiFi  (zamiast Bluetooth)* — `htmlEscape`&nbsp;4006, `portalPage`&nbsp;4020, `startWifiPortal`&nbsp;4064
 
-*10a2. AKTUALIZACJA PROGRAMU PRZEZ WIFI  (OTA)   -  D59* — `otaOpisDecyzji`&nbsp;4274, `otaZanotujProbe`&nbsp;4300, `otaWyzerujLicznik`&nbsp;4308, `otaZlecenieWBazie`&nbsp;4338, `otaPobierzOpis`&nbsp;4353, `otaWgraj`&nbsp;4397, `otaSprawdzPoStarcie`&nbsp;4555, `otaPotwierdzDzialanie`&nbsp;4588
+*10a2. AKTUALIZACJA PROGRAMU PRZEZ WIFI  (OTA)   -  D59* — `otaOpisDecyzji`&nbsp;4336, `otaZanotujProbe`&nbsp;4362, `otaWyzerujLicznik`&nbsp;4370, `otaZlecenieWBazie`&nbsp;4400, `otaPobierzOpis`&nbsp;4415, `otaWgraj`&nbsp;4459, `otaSprawdzPoStarcie`&nbsp;4617, `otaPotwierdzDzialanie`&nbsp;4650
 
-*10b. CZARNA SKRZYNKA* — `note`&nbsp;4662, `wartoZapisac`&nbsp;4669, `logbookAdd`&nbsp;4681, `logbookPrint`&nbsp;4720, `logbookJson`&nbsp;4744
+*10b. CZARNA SKRZYNKA* — `kolejkaZwolnijMiejsce`&nbsp;4726, `note`&nbsp;4739, `wartoZapisac`&nbsp;4746, `logbookAdd`&nbsp;4758, `logbookPrint`&nbsp;4797, `logbookJson`&nbsp;4821
 
-*10c. GESTY SERWISOWE I AUTOTEST* — `netSkadOpis`&nbsp;4787, `lidMeldunek`&nbsp;4795, `dozorKrok`&nbsp;4822, `pikNumer`&nbsp;4988, `pikKoniecTestu`&nbsp;5000, `pikBrakSieci`&nbsp;5011, `wynikEtapu`&nbsp;5023, `etapTestu`&nbsp;5042, `autoTest`&nbsp;5047
+*10c. GESTY SERWISOWE I AUTOTEST* — `netSkadOpis`&nbsp;4864, `lidMeldunek`&nbsp;4872, `dozorKrok`&nbsp;4899, `pikNumer`&nbsp;5065, `pikKoniecTestu`&nbsp;5077, `pikBrakSieci`&nbsp;5088, `wynikEtapu`&nbsp;5100, `etapTestu`&nbsp;5119, `autoTest`&nbsp;5124
 
-*10b. POWIADOMIENIA NA TELEFON  (bot Telegram, D67)* — `tgWyslijTekst`&nbsp;5194, `tgZglosNieodebrane`&nbsp;5240, `tgSprawdzBaterie`&nbsp;5260, `tgSprawdzZapas`&nbsp;5279, `dniOdEry`&nbsp;5302, `dniDoDaty`&nbsp;5313, `inrPrzypomnienieTeraz`&nbsp;5347, `tgOznaczInrMiniete`&nbsp;5367, `sekundyDoInrPrzypomnienia`&nbsp;5376, `tgSprawdzInr`&nbsp;5398, `tgTekstZapas`&nbsp;5412, `tgTekstInr`&nbsp;5421, `tgTekstNieodebrane`&nbsp;5441, `tgTekstBateria`&nbsp;5450, `tgWyslijZalegle`&nbsp;5469
+*10b. POWIADOMIENIA NA TELEFON  (bot Telegram, D67)* — `tgWyslijTekst`&nbsp;5271, `tgZglosNieodebrane`&nbsp;5317, `tgSprawdzBaterie`&nbsp;5337, `tgSprawdzZapas`&nbsp;5356, `dniOdEry`&nbsp;5379, `dniDoDaty`&nbsp;5390, `inrPrzypomnienieTeraz`&nbsp;5424, `tgOznaczInrMiniete`&nbsp;5444, `sekundyDoInrPrzypomnienia`&nbsp;5453, `tgSprawdzInr`&nbsp;5475, `tgTekstZapas`&nbsp;5489, `tgTekstInr`&nbsp;5498, `tgTekstNieodebrane`&nbsp;5518, `tgTekstBateria`&nbsp;5527, `tgWyslijZalegle`&nbsp;5546
 
-*11.  DEEP SLEEP* — `otaZglos`&nbsp;5600, `skanujSieci`&nbsp;5628, `otaSprobuj`&nbsp;5677, `kolejnePrzesuniecie`&nbsp;5876, `goToSleep`&nbsp;5881, `planNextSleep`&nbsp;6109
+*11.  DEEP SLEEP* — `otaZglos`&nbsp;5677, `skanujSieci`&nbsp;5705, `otaSprobuj`&nbsp;5754, `kolejnePrzesuniecie`&nbsp;5953, `goToSleep`&nbsp;5958, `planNextSleep`&nbsp;6186
 
-*12.  SETUP  =  cala logika (loop() nigdy nie jest osiagany)* — `petlaLadowania`&nbsp;6225, `setup`&nbsp;6323, `loop`&nbsp;6978
+*12.  SETUP  =  cala logika (loop() nigdy nie jest osiagany)* — `petlaLadowania`&nbsp;6302, `setup`&nbsp;6400, `loop`&nbsp;7059
 
 
 ---

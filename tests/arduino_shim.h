@@ -134,8 +134,14 @@ public:
      urzadzeniu potrafi zawiesc CICHO (D46, D47) - i wlasnie dlatego
      kod nie ufa wynikowi zapisu, tylko czyta z powrotem.               */
   std::set<std::string> cichoGubKlucze;
+  /* PELNA PAMIEC (D149): kazdy zapis napisu zawodzi, DOPOKI ktos czegos
+     nie skasuje. Tak zachowuje sie prawdziwe NVS - skasowany wpis zwalnia
+     miejsce, ktore odzyska porzadkowanie strony. failKeys tego nie umie:
+     zawodzi na zawsze, niezaleznie od tego, co zrobi kod.             */
+  bool pelna = false;
   size_t putString(const char* k, const String& v) {
     if (failKeys.count(k)) return 0;
+    if (pelna) return 0;
     if (strict && !_started) return 0;      // NVS: zapis bez uchwytu nie przechodzi
     if (cichoGubKlucze.count(k)) return v.s.size();   // "zapisalem" - i nic nie ma
     str[k] = v.s;
@@ -217,10 +223,11 @@ public:
      prawdziwe NVS nie wie, jakiego typu byl wpis.                      */
   bool remove(const char* k) {
     bool bylo = str.erase(k) || us.erase(k) || sh.erase(k) || ul.erase(k) || ui.erase(k);
+    if (bylo) pelna = false;
     return bylo; }
   void wipe() { str.clear(); us.clear(); sh.clear(); ul.clear(); ui.clear();
                 uc.clear();
-                failKeys.clear(); cichoGubKlucze.clear();
+                failKeys.clear(); cichoGubKlucze.clear(); pelna = false;
                 _started = false; zagniezdzoneBegin = 0; }
 };
 

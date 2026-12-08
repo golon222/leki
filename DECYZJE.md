@@ -9,7 +9,7 @@ zamiast 60 tys. tokenów wchodzi 2,5 tys. plus jeden obszar.
 
 | plik | o czym | ile |
 |---|---|---|
-| `decyzje/pudelko.md` | Pudełko — sen, alarm, NVS, WiFi | 51 |
+| `decyzje/pudelko.md` | Pudełko — sen, alarm, NVS, WiFi | 52 |
 | `decyzje/ota.md` | Aktualizacja przez WiFi i skan sieci | 10 |
 | `decyzje/telegram.md` | Powiadomienia Telegram | 6 |
 | `decyzje/aplikacja.md` | Aplikacja — ekrany i wygląd | 47 |
@@ -63,6 +63,7 @@ Od najnowszej. Kolumna „gdzie" mówi, który plik w `decyzje/` trzymać otwart
 
 | # | O co chodziło | gdzie |
 |---|---|---|
+| **D149** | **Wysłana dawka jest kasowana z pamięci pudełka, a przy pełnej pamięci dawka wygrywa z tokenem i historią** — `queuePop()` przesuwał tylko wskaźnik, więc po pierwszym obiegu pierścienia w NVS leżało 120 wysłanych dawek (pół partycji). Pamięć stanęła: 1205 nieudanych zapisów od września, historia zamrożona na 28.11, dawka z 7.12 bez sieci nie miała gdzie wejść. Sprzątanie zaległości po każdym twardym resecie, więc aktualizacja naprawia pudełko sama (firmware `1.57.0`) | `pudelko` |
 | **D140** | **Komora przestaje znaczyć dzień tygodnia** — przypisanie żyło wyłącznie w kolejności rezystorów, czyli w czymś, czego pudełko nie umie sprawdzić, a mówiło o tym jak o fakcie. Przełożone lutowanie i powiadomienie wskazuje **złą** przegrodkę. Numer komory zostaje (napełnianie, powtórka, piknięcia), odpada tłumaczenie go na dzień — i samego numeru też człowiekowi nie pokazujemy | `pudelko` |
 | **D144** | **Brak pola to trzeci stan, nie drugi** — wiersz „Wieczko/Klapka" znikał, gdy pudełko nie przysłało `boxOpen`, a ekran bez wiersza czyta się jak „zamknięte". Starszy program tego pola nie wysyła wcale, więc człowiek szukał usterki zamiast wgrać firmware. Teraz: „nie wiadomo — wymaga programu pudełka 0.8.0", z numerem właściwym dla TEGO pudełka | `aplikacja` |
 | **D145** | **Przypomnienia nie działały przy więcej niż jednej godzinie** — pudełko znało 4 godziny, aplikacja dawała ustawić 12 i po cichu się rozjeżdżały; `slotTeraz()` brało pierwszy slot w oknie zamiast najbliższego (więc drugie przypomnienie nie dzwoniło nigdy) i mogło zadzwonić 25 minut za wcześnie. Przy okazji powstały **pierwsze testy jednostkowe pudełka tygodniowego** (krok 1c, 133 kontrole) | `pudelko` |

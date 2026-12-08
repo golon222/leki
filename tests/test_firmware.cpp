@@ -279,6 +279,81 @@ int guard = 0;
 while (queueCount() > 0 && guard++ < 500) queuePop();
 CHECK(queueCount()==0, "kolejka opróżniona: %u", queueCount());
 
+/* ================= 5a. WYSLANE WPISY NIE ZAPYCHAJA PAMIECI (D149) =====
+   Zgloszone przez Kube 2026-12-08: dawka z 7.12 nie trafila do kalendarza,
+   historia pudelka stala na 28.11, 1205 nieudanych zapisow do NVS od
+   wrzesnia. queuePop() przesuwal tylko wskaznik - po pierwszym obiegu
+   pierscienia w pamieci lezalo 120 wyslanych dawek, pol partycji.     */
+head("Wyslane wpisy nie zapychaja pamieci (D149)");
+auto ileQ = []() {
+  int n = 0;
+  for (auto& kv : prefs.str)
+    if (kv.first.size() > 1 && kv.first[0] == 'q' && isdigit((unsigned char)kv.first[1])) n++;
+  return n;
+};
+CHECK(ileQ() == 0, "po oproznieniu pelnej kolejki w pamieci nie zostaje ani jeden wpis (%d)", ileQ());
+
+prefs.wipe();
+for (int i = 0; i < 5; i++) queuePush(makeRecordAt("open", 0, 1750000000u + i));
+queuePop(); queuePop();
+CHECK(ileQ() == 3, "zdjete dwa z pieciu - w pamieci dokladnie trzy zywe (%d)", ileQ());
+CHECK(queuePeek(r) && r.startsWith(String("1750000002;")), "zywe nietkniete: %s", r.c_str());
+
+/* Gdy przesuniecie wskaznika sie nie uda, wpisu NIE wolno skasowac:
+   wskaznik nadal na niego pokazuje, wiec stalby sie wpisem-widmem.   */
+prefs.wipe();
+queuePush(makeRecordAt("open", 0, 1750000000u));
+prefs.failKeys.insert("qh");
+queuePop();
+prefs.failKeys.clear();
+CHECK(queueCount() == 1 && queuePeek(r) && r.startsWith(String("1750000000;")),
+      "nieudane przesuniecie: wpis zostaje i pojdzie jeszcze raz (%u)", queueCount());
+
+/* Sprzatanie po starym programie: smieci poza oknem znikaja, zywe zostaja. */
+prefs.wipe();
+for (int i = 0; i < QUEUE_CAPACITY; i++)
+  prefs.str["q" + std::to_string(i)] = "1700000000;open;80;3.900;0";   // stary program
+prefs.us["qh"] = 50; prefs.us["qc"] = 2;
+prefs.str["q50"] = "1750000000;open;80;3.900;0";
+prefs.str["q51"] = "1750000001;open;80;3.900;0";
+uint16_t skas = queueSprzatnij();
+CHECK(skas == QUEUE_CAPACITY - 2, "sprzatanie skasowalo %u wyslanych (oczekiwano %d)",
+      skas, QUEUE_CAPACITY - 2);
+CHECK(ileQ() == 2 && queueCount() == 2, "zywe dwa przetrwaly (%d w pamieci, %u w kolejce)",
+      ileQ(), queueCount());
+CHECK(queuePeek(r) && r.startsWith(String("1750000000;")), "i ida w dobrej kolejnosci: %s", r.c_str());
+CHECK(queueSprzatnij() == 0, "drugie sprzatanie nie ma juz czego kasowac");
+
+/* Okno zawijajace sie przez koniec pierscienia. */
+prefs.wipe();
+for (int i = 0; i < QUEUE_CAPACITY; i++) prefs.str["q" + std::to_string(i)] = "1700000000;open;80;3.900;0";
+prefs.us["qh"] = QUEUE_CAPACITY - 1; prefs.us["qc"] = 3;      // q119, q0, q1
+queueSprzatnij();
+CHECK(prefs.str.count("q" + std::to_string(QUEUE_CAPACITY - 1)) && prefs.str.count("q0")
+      && prefs.str.count("q1") && ileQ() == 3,
+      "okno przez koniec pierscienia nietkniete (%d w pamieci)", ileQ());
+
+/* PELNA PAMIEC: dawka wygrywa z tokenem i historia, nie z ustawieniami. */
+prefs.wipe(); rtcNvsFail = 0;
+prefs.str["tok"] = std::string(950, 'x');
+prefs.str["lb3"] = "1750000000|budzik|wyslane|80|0";
+prefs.str["sched"] = "20:00";
+prefs.str["fbpass"] = "haslo";
+prefs.pelna = true;
+CHECK(queuePush(makeRecordAt("open", 0, 1750000000u)),
+      "pamiec pelna, a dawka i tak wchodzi do kolejki");
+CHECK(queueCount() == 1, "i jest w kolejce (%u)", queueCount());
+CHECK(!prefs.str.count("tok") && !prefs.str.count("lb3"), "kosztem tokenu i historii");
+CHECK(prefs.str.count("sched") && prefs.str.count("fbpass"),
+      "ustawien i hasla nie ruszono - ich strata odcielaby pudelko");
+
+/* Gdy nie ma czego zwolnic - uczciwe niepowodzenie, bez wpisu-widma. */
+prefs.wipe(); rtcNvsFail = 0;
+prefs.pelna = true;
+CHECK(!queuePush(makeRecordAt("open", 0, 1750000000u)), "nic do zwolnienia -> niepowodzenie zgloszone");
+CHECK(queueCount() == 0, "bez wpisu-widma (%u)", queueCount());
+prefs.wipe();
+
 /* ================= 5b. ODRZUCONY WPIS NIE ZATYKA KOLEJKI (B3) ======= */
 head("Odrzucony wpis nie zatyka kolejki");
 prefs.wipe();

@@ -48,7 +48,9 @@ WANTED = [
     "dniOdEry", "dniDoDaty", "tgSprawdzZapas",
     "inrPrzypomnienieTeraz", "tgOznaczInrMiniete", "sekundyDoInrPrzypomnienia",
     "tgSprawdzInr",
-    "przesunZnaczniki", "queuePush", "queueCount", "queuePeek", "queuePop", "queueDrop",
+    # kolejkaZwolnijMiejsce przed queuePush - ta ja wola, gdy pamiec pelna (D149).
+    "przesunZnaczniki", "kolejkaZwolnijMiejsce", "queuePush", "queueCount",
+    "queuePeek", "queuePop", "queueSprzatnij", "queueDrop",
     "queueShiftTimestamps",
     # Ratunek dla znacznika zapisanego bez zegara (D87). rekordTs jest
     # pierwszy - rekordBezDaty go wola.

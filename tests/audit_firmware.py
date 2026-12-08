@@ -1652,7 +1652,9 @@ _WPROST  = re.compile(r"\bprefs\.(getString|getUShort|getULong|getUInt|getUChar"
                       r"|getShort|putString|putUShort|putULong|putUInt|putUChar"
                       r"|putShort|remove)\s*\(")
 _WLASNE  = ("bool nvsPutStr(", "bool nvsPutU16(", "bool nvsPutU32(",
-            "bool nvsPutI16(", "bool nvsPutU8(")
+            "bool nvsPutI16(", "bool nvsPutU8(",
+            # D149: queuePush() wola ja na WLASNYM otwartym uchwycie.
+            "bool kolejkaZwolnijMiejsce(")
 
 _poza = []
 for _m in re.finditer(r"^[A-Za-z_][^\n;=]*\)\s*\{\s*$", code, re.M):

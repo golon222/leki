@@ -596,6 +596,7 @@ String logbookJson();           // czarna skrzynka - definicje nizej
    dostaje wygenerowane prototypy PRZED nia (B21/D26).              */
 bool   pushStatus(int stanWieczka = -1);
 void   setTakenDay(uint32_t day);   // wola ja syncTimeNTP() przy odzyskaniu zegara
+bool   kolejkaZwolnijMiejsce();   // queuePush() robi nia miejsce na dawke (D149)
 void   logbookPrint();
 void   note(const char* co);    // odnotuj, co sie stalo w tym wybudzeniu
 Gest   czekajNaZamkniecieIGest(uint32_t limitMs);
@@ -1673,7 +1674,22 @@ bool queuePush(const String& rec) {
   /* Licznik podnosimy TYLKO wtedy, gdy tresc naprawde weszla. Inaczej w
      kolejce siedzialby wpis-widmo: queuePeek() nie ma czego odczytac,
      wysylka staje w miejscu, a licznik nigdy nie schodzi do zera.     */
-  const bool ok = nvsPutStr(key, rec);
+  bool ok = nvsPutStr(key, rec);
+  /* DAWKA MA PIERWSZENSTWO PRZED WSZYSTKIM INNYM W TEJ PAMIECI (D149).
+
+     Pamiec trwala to jedna partycja 20 kB na wszystko: kolejke, token,
+     historie, ustawienia. Gdy sie zapcha, zapis dawki przegrywal z tym,
+     co akurat zajmowalo miejsce - a wsrod tego sa rzeczy, ktore nie
+     znacza nic: token logowania (pudelko zaloguje sie od nowa) i czarna
+     skrzynka (czysto diagnostyczna). Zgubiona dawka Warfinu znaczy dzien
+     w kalendarzu na czerwono, choc tabletka zostala wzieta.
+
+     Zwalniamy wiec miejsce ich kosztem i probujemy JESZCZE RAZ. Ustawien,
+     hasel i sieci WiFi nie ruszamy - ich strata odcielaby pudelko.   */
+  if (!ok && kolejkaZwolnijMiejsce()) {
+    ok = nvsPutStr(key, rec);
+    LOG("[QUE] po zwolnieniu miejsca: %s\n", ok ? "zapis wszedl" : "nadal brak miejsca");
+  }
   if (ok) {
     if (count < QUEUE_CAPACITY) {
       nvsPutU16("qc", count + 1);
@@ -1709,16 +1725,62 @@ bool queuePeek(String& out) {
   return ok;
 }
 
+/* Zdejmuje wpis z czola kolejki - i KASUJE go z pamieci (D149).
+
+   TU BYL BLAD, ktory po kilku miesiacach gubil dawki zapisane bez
+   internetu. Zdjecie przesuwalo tylko wskaznik `qh`; sam napis zostawal
+   w pamieci na zawsze. Pierscien ma 120 miejsc, wiec po pierwszym pelnym
+   obiegu w NVS lezalo 120 dawno wyslanych dawek - okolo polowy calej
+   partycji. Reszte zajmowaly historia i token, i pamiec stanela: 1205
+   nieudanych zapisow od wrzesnia, historia zamrozona na 28.11, a dawka
+   z 7.12 (bez sieci, wiec przez kolejke) nie miala gdzie sie zapisac.
+
+   Zasady 6 to nie lamie: queuePop() wolamy WYLACZNIE po potwierdzonym
+   HTTP 200 albo z queueDrop() - czyli wtedy, gdy wpis i tak juz nie
+   nalezy do kolejki. Kasujemy go dopiero PO przesunieciu wskaznikow:
+   gdyby przesuniecie sie nie udalo, wpis zostaje i pojdzie jeszcze raz
+   (duplikat jest niegrozny - dawka jest jedna na dobe), zamiast zostac
+   wpisem-widmem, ktorego nie da sie odczytac.                         */
 void queuePop() {
   prefs.begin(NVS_NAMESPACE, false);
   uint16_t head = prefs.getUShort("qh", 0);
   uint16_t count = prefs.getUShort("qc", 0);
   if (count > 0) {
-    nvsPutU16("qh", (head + 1) % QUEUE_CAPACITY);
-    nvsPutU16("qc", count - 1);
+    const bool przesuniete = nvsPutU16("qh", (head + 1) % QUEUE_CAPACITY)
+                          && nvsPutU16("qc", count - 1);
+    if (przesuniete) {
+      char key[8];
+      snprintf(key, sizeof(key), "q%u", (unsigned)head);
+      prefs.remove(key);
+    }
   }
   prefs.end();
 }
+
+/* Kasuje wpisy kolejki LEZACE POZA zywym oknem [qh, qh+qc).
+
+   Po naprawie queuePop() nowe smieci juz nie powstaja, ale pudelko, ktore
+   chodzilo na starym programie, ma ich w pamieci do 120. Wolane raz po
+   kazdym twardym resecie - a aktualizacja konczy sie wlasnie restartem,
+   wiec pierwsze uruchomienie nowej wersji samo odzyskuje miejsce.
+
+   Okno zywe jest nietykalne: to dawki, ktore jeszcze nie doszly do bazy.
+   Zwraca liczbe skasowanych wpisow (do logu i testow).               */
+uint16_t queueSprzatnij() {
+  prefs.begin(NVS_NAMESPACE, false);
+  const uint16_t head  = prefs.getUShort("qh", 0);
+  const uint16_t count = prefs.getUShort("qc", 0);
+  uint16_t skasowane = 0;
+  for (uint16_t i = count; i < QUEUE_CAPACITY; i++) {
+    char key[8];
+    snprintf(key, sizeof(key), "q%u", (unsigned)((head + i) % QUEUE_CAPACITY));
+    if (prefs.remove(key)) skasowane++;
+  }
+  prefs.end();
+  if (skasowane) LOG("[QUE] sprzatanie: skasowano %u wyslanych wpisow\n", (unsigned)skasowane);
+  return skasowane;
+}
+
 
 /* Zdejmuje wpis, ktorego NIGDY nie da sie wyslac.
 
@@ -4657,6 +4719,21 @@ void otaPotwierdzDzialanie() {
 #define LOGBOOK_SLOTS 32
 /* @extract-end */
 
+/* Robi miejsce na dawke kosztem rzeczy, ktore nie znacza nic dla leku:
+   tokenu logowania i czarnej skrzynki. Wola ja queuePush() na WLASNYM,
+   otwartym uchwycie - dlatego nie ma tu prefs.begin()/end().
+   Zwraca true, gdy cokolwiek skasowano (jest sens probowac jeszcze raz). */
+bool kolejkaZwolnijMiejsce() {
+  bool cos = prefs.remove("tok");
+  for (int i = 0; i < LOGBOOK_SLOTS; i++) {
+    char k[8];
+    snprintf(k, sizeof(k), "lb%d", i);
+    if (prefs.remove(k)) cos = true;
+  }
+  if (cos) LOGLN("[QUE] pamiec pelna - skasowano token i historie, zeby zmiescic dawke");
+  return cos;
+}
+
 RTC_DATA_ATTR char rtcNote[24] = {0};    // co sie wydarzylo w tym wybudzeniu
 
 void note(const char* co) { strncpy(rtcNote, co, sizeof(rtcNote) - 1); }
@@ -6388,6 +6465,10 @@ void setup() {
        nie tak - to jedyny slad po tym, ze pudelko w ogole wstalo od nowa. */
     zanotujReset();
     queueEpokaSkasuj();
+    /* Wyslane dawki, ktore stary program zostawial w pamieci (D149).
+       Aktualizacja konczy sie restartem, wiec to wywolanie odzyskuje
+       miejsce przy pierwszym starcie nowej wersji - bez kabla. */
+    queueSprzatnij();
   }
 
   bool juzOstrzezono = false;
