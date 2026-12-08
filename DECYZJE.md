@@ -12,7 +12,7 @@ zamiast 60 tys. tokenów wchodzi 2,5 tys. plus jeden obszar.
 | `decyzje/pudelko.md` | Pudełko — sen, alarm, NVS, WiFi | 54 |
 | `decyzje/ota.md` | Aktualizacja przez WiFi i skan sieci | 10 |
 | `decyzje/telegram.md` | Powiadomienia Telegram | 6 |
-| `decyzje/aplikacja.md` | Aplikacja — ekrany i wygląd | 47 |
+| `decyzje/aplikacja.md` | Aplikacja — ekrany i wygląd | 48 |
 | `decyzje/dane.md` | Dane, kolejka, dawkowanie | 20 |
 | `decyzje/testy.md` | Testy, audyt, kompilacja | 16 |
 | `decyzje/bugi.md` | Błędy **zamknięte** — historia objawów | 26 |
@@ -63,6 +63,7 @@ Od najnowszej. Kolumna „gdzie" mówi, który plik w `decyzje/` trzymać otwart
 
 | # | O co chodziło | gdzie |
 |---|---|---|
+| **D152** | **Pamięć pudełka czytelna na pierwszy rzut oka: pasek z kreskami progów 10 i 25%, kolor i jedno zdanie, co robić** — prośba Kuby: *„zrób tak, żeby dało się łatwo ogarnąć, i zrób oznaczenia, kiedy się przejmować"*. Progi z rachunku (stałe zużycie po naprawie ~40%, pełna kolejka +25 pkt). Przy okazji: ostrzeżenie „pamięć prawie pełna" w Ustawieniach **nie miało jak zadziałać** (`nvsFree < 40`, a `nvsFree` wlicza ~126 wpisów rezerwy) — milczało przez 1205 nieudanych zapisów. Teraz rozstrzyga `nvsProc` (aplikacja `2026-12-08.111`) | `aplikacja` |
 | **D151** | **Procent wolnej pamięci pudełka w Diagnostyce** — prośba Kuby. Liczy go pudełko (`nvsProc`) z `available_entries`, nie z `nvsFree`: to drugie wlicza stronę rezerwy NVS, więc pamięć zapchana do końca pokazywałaby ~20% wolnego — dokładnie stan z D149. Tylko pudełko dzienne; starszy program → „od programu 1.59.0", nie zero (firmware `1.59.0`, aplikacja `2026-12-08.110`) | `pudelko` |
 | **D150** | **Kolejka pudełka ma 60 miejsc, nie 120** — prośba Kuby: *„tylko 60 się zapisuje, a jak jest już 60, to nowe się zapisują, a najstarsze kasują"*. Nadpisywanie najstarszych już było; mniejszy pierścień to pół pamięci mniej na zapas, który nigdy nie był potrzebny. Zmiana pojemności **przekłada** czekające wpisy przy starcie (`queueUklad()`, znacznik `qcap`, kopia `qm*` na zanik prądu) — bez tego dawka czekająca na wysłanie przepadłaby w chwili aktualizacji (firmware `1.58.0`) | `pudelko` |
 | **D149** | **Wysłana dawka jest kasowana z pamięci pudełka, a przy pełnej pamięci dawka wygrywa z tokenem i historią** — `queuePop()` przesuwał tylko wskaźnik, więc po pierwszym obiegu pierścienia w NVS leżało 120 wysłanych dawek (pół partycji). Pamięć stanęła: 1205 nieudanych zapisów od września, historia zamrożona na 28.11, dawka z 7.12 bez sieci nie miała gdzie wejść. Sprzątanie zaległości po każdym twardym resecie, więc aktualizacja naprawia pudełko sama (firmware `1.57.0`) | `pudelko` |

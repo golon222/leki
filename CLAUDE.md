@@ -38,7 +38,7 @@ bash tests/run_all.sh
 ```
 
 Musi przejść przed zmianą i po zmianie. Stan wyjściowy:
-**670 + 52 + 133 firmware, 1512 (×6 pór doby) + 92 + 52 aplikacja, 48 zgodności,
+**670 + 52 + 133 firmware, 1518 (×6 pór doby) + 92 + 52 aplikacja, 48 zgodności,
 156 reguł bazy, 377 kontroli audytu, 50 kontroli statycznych — 0 błędów.**
 
 **Nazwy leku w pudełku tygodniowym NIE MA** (D135, cofnięte z D126 na

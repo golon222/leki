@@ -1034,6 +1034,15 @@ check(!document.getElementById("setWarn").innerHTML.trim(),
 head("Ktory klucz nie zapisal sie - rozroznienie grozne/niegrozne");
 /* D151: procent wolnej pamieci pudelka w Diagnostyce. */
 check(A.pamiecPudelkaTekst({ nvsProc: 63 }).includes("63%"), "procent wolnej pamieci pokazany");
+/* D152: progi i ostrzezenie, ktore wczesniej nie mialo jak zadzialac. */
+check(A.pamiecPudelkaTekst({ nvsProc: 63 }).includes("W porządku"), "63% - w porzadku");
+check(A.pamiecPudelkaTekst({ nvsProc: 20 }).includes("Zapełnia się"), "20% - zapelnia sie");
+check(A.pamiecPudelkaTekst({ nvsProc: 5 }).includes("Prawie pełna"), "5% - prawie pelna");
+check(A.pamiecPudelkaTekst({ nvsProc: 25 }).includes("W porządku")
+      && A.pamiecPudelkaTekst({ nvsProc: 10 }).includes("Zapełnia się"), "progi wlacznie od gory");
+check(A.nvsMalo({ nvsProc: 5, nvsFree: 200 }) === true,
+      "5% bez rezerwy to malo, choc surowe nvsFree (z rezerwa) wyglada na duzo");
+check(A.nvsMalo({ nvsProc: 60, nvsFree: 5 }) === false, "procent ma pierwszenstwo przed surowa liczba");
 check(A.pamiecPudelkaTekst({ nvsProc: 0, nvsFree: 126 }).includes("0%")
       && !A.pamiecPudelkaTekst({ nvsProc: 0, nvsFree: 126 }).includes("126"),
       "zapchana pamiec: 0%, bez liczby wolnych wpisow z rezerwy obok");
