@@ -1,8 +1,8 @@
 {
-  "wersja": "1.58.0",
-  "md5": "b5d06b22d5242b325134ad248c6e69f7",
-  "rozmiar": 1268800,
-  "zbudowano": "2026-12-08T22:36:38Z",
-  "commit": "c0b85e10e97351723ea1a593d9c08fdd6610e199",
-  "zrodlo": "e8f86435b85d25e2b203043596211853f42774dd88ef41a0a275b0964628a438"
+  "wersja": "1.59.0",
+  "md5": "4981bf9ec790627c86981c1264ce9f48",
+  "rozmiar": 1268912,
+  "zbudowano": "2026-12-08T22:43:29Z",
+  "commit": "f7bba4a77c380aa63137ff785756c92667285c0b",
+  "zrodlo": "478b4bcfe925af48c5d857fcd6477eb864d5d64f39591fd589eddb5f3e304150"
 }
